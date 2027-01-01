@@ -1,9 +1,9 @@
 /* Periphery colours for GNOME (libadwaita) apps, used in dark style only. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent-bg-color: #D6A85D;
+    --accent-bg-color: #C8B08A;
     --accent-fg-color: #14201B;
-    --accent-color: #E0B877;
+    --accent-color: #D6C29F;
     --window-bg-color: #1A2822;
     --window-fg-color: #EEEADD;
     --view-bg-color: #14201B;

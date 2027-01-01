@@ -11,7 +11,7 @@ picture-uri='file:///usr/share/backgrounds/periphery/eclipse.jpg'
 
 [org.gnome.desktop.interface:ubuntu]
 color-scheme='prefer-dark'
-accent-color='yellow'
+accent-color='green'
 gtk-theme='Yaru-dark'
 icon-theme='Periphery'
 monospace-font-name='JetBrains Mono 11'
@@ -44,8 +44,8 @@ apply-custom-theme=false
 transparency-mode='DEFAULT'
 running-indicator-style='DOTS'
 custom-theme-customize-running-dots=true
-custom-theme-running-dots-color='#D6A85D'
-custom-theme-running-dots-border-color='#D6A85D'
+custom-theme-running-dots-color='#C8B08A'
+custom-theme-running-dots-border-color='#C8B08A'
 
 [org.gnome.Ptyxis]
 default-columns=96
