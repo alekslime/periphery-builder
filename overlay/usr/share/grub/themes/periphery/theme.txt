@@ -1,7 +1,14 @@
 # Periphery's start menu. The fonts are made from Ubuntu's by full-build.sh.
+# With Secure Boot on, GRUB refuses extra fonts and uses its own, so the layout
+# has to work with both.
 title-text: ""
 desktop-color: "#14201B"
 terminal-font: "Ubuntu Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
 
 + image {
     left = 50%-56
@@ -21,7 +28,7 @@ terminal-font: "Ubuntu Regular 16"
     selected_item_pixmap_style = "select_*.png"
     item_height = 26
     item_padding = 10
-    item_spacing = 18
+    item_spacing = 30
     scrollbar = false
 }
 + label {
