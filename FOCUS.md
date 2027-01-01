@@ -3,17 +3,26 @@
 **Model: default-on, user-owned, reversible.** Fresh installs boot with AI
 chatbots, AI code assistants, AI-first search engines, and homework-answer
 mills blocked. The student can disable blocking — wholly, per category, or
-temporarily — at any time, with one command. No enforcement, no password,
+temporarily — at any time. Turning it off takes a written reason and a
+60-second wait, and is logged locally (`periphery-focus log`). No password,
 no lock-in. Focus is a commitment device, not a cage.
 
-## How it blocks (two thin layers)
+## How it blocks (three thin layers)
 
 1. **DNS layer** — `periphery-focus` manages a marked section in `/etc/hosts`
    resolving listed hostnames to `0.0.0.0` / `::0`. Survives reboots (it's
    just a file), needs no daemon.
 2. **Browser layer** — Firefox enterprise policy
    (`/etc/firefox/policies/policies.json`) sets the default search engine to
-   DuckDuckGo (no AI Overviews) and locks off the built-in AI chatbot sidebar.
+   `noai.duckduckgo.com` (plain DuckDuckGo has its own AI answers and chat),
+   turns off Firefox's built-in AI features (the student can re-enable them in
+   Firefox settings), and blocks AI pages inside sites that stay reachable,
+   such as `github.com/copilot`. Those URL patterns live in
+   `/usr/share/periphery-focus/pages/<category>.txt` and follow the same
+   on/off categories. Restart Firefox after a change.
+3. **Editor layer** — new users get VS Code settings with
+   `chat.disableAIFeatures` on. It is an ordinary user setting, independent of
+   `periphery-focus on/off`.
 
 Explicitly out of scope: TLS interception, packet filtering, VPN/Tor
 blocking, killing local-model processes. All are bypassable by a
@@ -24,10 +33,13 @@ root-holding CS student and would break legitimate work — see
 
 | Category | Blocks | Deliberately left reachable |
 |---|---|---|
-| `chatbots` | ChatGPT, Claude, Gemini, Copilot Chat, Meta AI, Grok, DeepSeek, Perplexity, Poe, You.com, Phind, Mistral | — |
-| `code-assistants` | Copilot / Cursor / Codeium / Windsurf / Tabnine / Supermaven service endpoints | `github.com` itself, GitLab, package registries |
+| `chatbots` | ChatGPT, Claude, Gemini, Copilot Chat, Meta AI, Grok, DeepSeek, Perplexity, Poe, You.com, Phind, Mistral, Duck.ai, AI Studio, NotebookLM, Qwen, Kimi, Z.ai, Character.AI, Pi | the rest of Google, Bing, X, Hugging Face |
+| `code-assistants` | Copilot / Cursor / Codeium / Windsurf / Tabnine / Supermaven endpoints, Bolt, v0, Lovable | `github.com` itself, GitLab, package registries |
 | `ai-search` | Perplexity, You.com, Phind, Andi, Komo, Exa | Google/Bing/DuckDuckGo (default changed, not blocked) |
-| `ai-tutors` | Chegg, Course Hero, Brainly, StuDocu, Numerade | docs, Stack Overflow, forums, tutorials, flashcards, datasets |
+| `ai-tutors` | Chegg, Course Hero, Brainly, StuDocu, Numerade, Photomath, Gauth, StudyX | docs, Stack Overflow, forums, tutorials, flashcards, datasets |
+| `writing-tools` | Grammarly, QuillBot, DeepL | — |
+| `ai-apis` | OpenAI, Anthropic, Gemini, xAI, OpenRouter APIs and consoles | PyPI, PyTorch, Hugging Face models and datasets |
+| `local-models` | Ollama, LM Studio downloads | — |
 
 Lists are the source of truth:
 `overlay/usr/share/periphery-focus/lists/*.txt`. `/etc/hosts` is generated —
@@ -43,6 +55,8 @@ sudo periphery-focus on chatbots    # enable just chatbots
 sudo periphery-focus off ai-tutors  # allow homework mills, keep the rest
 sudo periphery-focus off            # everything off, until you say otherwise
 sudo periphery-focus off --for 30m  # everything off for 30 minutes, then auto-restore
+sudo periphery-focus off --reason "..."  # answer the "why" up front (still waits)
+periphery-focus log                 # every time it was turned off, and why
 ```
 
 `off --for` restores your previous category selection afterwards (systemd
@@ -75,7 +89,7 @@ blocking off — run `on` to restore.
 ## Boot-test checklist
 
 - [ ] Fresh install: `getent hosts chatgpt.com` returns `0.0.0.0`;
-      `periphery-focus status` shows 4 categories on
+      `periphery-focus status` shows 7 categories on
 - [ ] `github.com` still resolves (only assistant endpoints blocked)
 - [ ] `sudo periphery-focus off --for 1m` → reachable, then blocked again
       after a minute
@@ -83,7 +97,7 @@ blocking off — run `on` to restore.
       categories still blocked
 - [ ] Hand-delete the managed hosts block → `sudo periphery-focus on`
       restores it
-- [ ] Firefox: default search is DuckDuckGo; AI chatbot sidebar unavailable
+- [ ] Firefox: default search is DuckDuckGo (no AI); `github.com/copilot` is blocked
 - [ ] `about:policies` in Firefox shows the Periphery policy as active
 
 ## Limitations (honest)
@@ -94,10 +108,12 @@ blocking off — run `on` to restore.
   proxies, phone tethering, Tor, and USB-carried offline models all bypass a
   hosts file. Blocking those would mean intercepting TLS or policing the
   network — rejected as hostile to a learning machine the student owns.
-- **Firefox policy path.** Ubuntu ships Firefox as a snap; verify
-  `/etc/firefox/policies/policies.json` is honored on the target release
-  (`about:policies`) during boot test. If the snap ignores it, the fallback
-  is a `distribution/policies.json` next to the browser or a first-run
-  `user.js` default — TBD after testing, not guessed here.
+- **Firefox only for page-level blocks.** Chromium (offered in Welcome) gets
+  the hosts layer only, so Google's AI Mode and Copilot pages open there.
+- **AI Overviews on Google.** Ordinary Google results still include them; only
+  the default search engine avoids them.
+- **Firefox policy path.** The snap's `etc-firefox` interface reads
+  `/etc/firefox`. The policy content was tested on Firefox 154; confirm it
+  loads from that path on a real install (`about:policies`).
 - **Reboot during timed-off** leaves blocking off (state is on disk, the
   timer is not). Documented, acceptable for v1.

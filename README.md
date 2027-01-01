@@ -69,7 +69,7 @@ periphery-builder/
 │   ├── usr/share/wallpapers/Periphery/          # KDE wallpaper package
 │   ├── usr/share/plymouth/themes/periphery/     # boot splash
 │   ├── usr/bin/periphery-focus
-│   ├── usr/share/periphery-focus/lists/             # Focus blocklists (4 categories)
+│   ├── usr/share/periphery-focus/lists/             # Focus blocklists (7 categories)
 │   ├── usr/share/sddm/themes/periphery/              # login theme (QML)
 │   ├── usr/share/color-schemes/Periphery.colors       # Plasma colors
 │   ├── usr/share/konsole/periphery.colorscheme        # terminal colors
@@ -194,8 +194,8 @@ the full checklist and the per-tool package verification notes.
 
 `periphery-focus` manages a marked block in `/etc/hosts` that resolves AI
 chatbot, AI code-assistant, AI-search, and homework-mill hostnames to
-`0.0.0.0`, across 4 categories (`chatbots`, `code-assistants`, `ai-search`,
-`ai-tutors`). Fresh installs boot with all categories blocked —
+`0.0.0.0`, across 7 categories (`chatbots`, `code-assistants`, `ai-search`,
+`ai-tutors`, `writing-tools`, `ai-apis`, `local-models`). Fresh installs boot with all categories blocked —
 `full-build.sh` activates it into the rootfs — and the student can relax it
 at any time:
 
@@ -206,7 +206,9 @@ sudo periphery-focus off --for 30m  # timed break, auto-restores
 ```
 
 A Firefox policy (`/etc/firefox/policies/policies.json`) complements it by
-defaulting search to DuckDuckGo and locking off the AI chatbot sidebar.
+defaulting search to DuckDuckGo's no-AI version, turning off Firefox's own AI
+features, and blocking AI pages inside allowed sites. Turning Focus off asks
+for a reason and waits 60 seconds.
 See `FOCUS.md` for the full design, boot-test checklist, and honest
 limitations (exact-hostname matching, bypassable by design).
 
