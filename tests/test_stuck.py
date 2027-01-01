@@ -101,13 +101,13 @@ class Window(unittest.TestCase):
     def test_save_reopen_and_solve_keeps_one_entry(self):
         self.describe()
         self.w.hints_btn.emit("clicked")
-        self.w._save_open()
+        self.w.next_btn.emit("clicked")
         self.assertFalse(json.loads(self.path.read_text())[0]["solved"])
 
         again = StuckWindow(Notebook(self.path))
-        again.show_notebook()
-        again._load(again.shown[0])
+        again._open(again.shown[0])
         self.assertEqual(again.topic["id"], "segfault")
+        self.assertEqual(count(again.hints_box), 2)     # where the student left it
         again.show_solved()
         self.assertFalse(again.save_btn.get_sensitive())
         again.learned.text = "pointer was never set"
@@ -122,14 +122,55 @@ class Window(unittest.TestCase):
 
     def test_new_problem_does_not_overwrite_the_last(self):
         self.describe()
-        self.w._update_entry()
-        self.w._save_open()
+        self.w.hints_btn.emit("clicked")
         self.w.start_new()
         self.assertEqual(self.w.fields["goal"].text, "")
         self.describe("undefined reference to foo")
-        self.w._update_entry()
-        self.w._save_open()
+        self.w.hints_btn.emit("clicked")
         self.assertEqual(len(json.loads(self.path.read_text())), 2)
+
+    def test_half_a_description_is_kept_but_gives_no_hints(self):
+        self.w.fields["goal"].text = "sort a list"
+        self.w.start_new()
+        self.assertEqual(self.w.fields["goal"].text, "")
+        self.w._open(self.w.shown[0])
+        self.assertEqual(self.w.pages.get_visible_child_name(), "describe")
+        self.assertEqual(self.w.fields["goal"].text, "sort a list")
+
+    def test_looking_at_a_problem_does_not_change_it(self):
+        self.describe()
+        self.w.hints_btn.emit("clicked")
+        self.w.entry["updated"] = "2026-01-01 10:00"
+        self.w.start_new()
+        self.w._open(self.w.shown[0])
+        self.w.start_new()
+        self.assertEqual(self.w.shown[0]["updated"], "2026-01-01 10:00")
+
+    def test_a_new_topic_starts_at_its_first_hint(self):
+        self.describe()
+        self.w.hints_btn.emit("clicked")
+        self.w.next_btn.emit("clicked")
+        self.w.topic_row.set_selected(0 if self.w.topic_row.get_selected() else 1)
+        self.w.show_hints()
+        self.assertEqual(count(self.w.hints_box), 1)
+
+    def test_problems_from_the_old_notebook_open(self):
+        self.path.parent.mkdir(parents=True)
+        self.path.write_text(json.dumps([
+            {"goal": "a", "expected": "", "happened": "b", "tried": "c", "subject": "C", "topic": "Gone", "solved": True,
+             "learned": "it was x", "updated": "2026-01-01 10:00"}]))
+        w = StuckWindow(Notebook(self.path))
+        w._open(w.shown[0])
+        self.assertEqual(w.pages.get_visible_child_name(), "record")
+        w.start_new()
+        self.assertEqual(w.shown[0]["topic"], "Gone")
+
+    def test_delete(self):
+        self.describe()
+        self.w.hints_btn.emit("clicked")
+        self.w._remove()
+        self.assertEqual(json.loads(self.path.read_text()), [])
+        self.assertEqual(self.w.fields["goal"].text, "")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,9 @@ What to open instead of a chatbot. It works offline and contains no AI.
 3. **Read about it.** Man pages (offline), web guides and book chapters.
 4. **Write down what it was.** Saved to your own searchable notebook.
 
+Your problems are listed on the left, open ones first. Everything you write is
+saved as you go, and a problem opens again at the hint where you left it.
+
 The notebook is a plain file on your machine:
 `~/.local/share/periphery-stuck/notebook.json`.
 

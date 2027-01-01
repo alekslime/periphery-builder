@@ -1,4 +1,4 @@
-"""Subjects and notebook for Periphery Stuck. No Qt here, so it can be tested alone."""
+"""Subjects and notebook for Periphery Stuck. No windows here, so it can be tested alone."""
 import json
 import os
 from datetime import datetime
@@ -40,11 +40,21 @@ class Notebook:
         if self.path.exists():
             self.entries = json.loads(self.path.read_text(encoding="utf-8"))
 
+    def has(self, entry):
+        return any(e is entry for e in self.entries)
+
     def save(self, entry):
         """Add the entry, or update it if it is already in the notebook."""
         entry["updated"] = datetime.now().strftime("%Y-%m-%d %H:%M")
-        if not any(e is entry for e in self.entries):
+        if not self.has(entry):
             self.entries.append(entry)
+        self._write()
+
+    def remove(self, entry):
+        self.entries = [e for e in self.entries if e is not entry]
+        self._write()
+
+    def _write(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.entries, indent=2, ensure_ascii=False), encoding="utf-8")
