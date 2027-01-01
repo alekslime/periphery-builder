@@ -7,15 +7,39 @@ hints, good books and courses, and the tools for your subject.
 It's the student's own computer, so anything can be turned off. Turning AI back
 on takes a reason and a minute of waiting, and that's all.
 
+![The desktop with the Library open](previews/system/library.png)
+
 ## What's in it
 
 | | |
 |---|---|
 | **Focus** | Blocks AI chatbots, code assistants, AI search, homework sites and more, in the whole system and in the browsers. [FOCUS.md](FOCUS.md) |
-| **I'm Stuck** | Hints one at a time, never the answer, and a notebook of what solved it. C, Python and maths so far. [STUCK.md](STUCK.md) |
+| **I'm Stuck** | Describe the problem, get hints one at a time and never the answer. It remembers your problems and what solved them. C, Python and maths so far. [STUCK.md](STUCK.md) |
 | **Library** | Free books, courses and practice for 22 subjects. 136 books with covers. The Python and C manuals work offline. |
 | **Welcome** | Pick what you study and it installs the tools: 17 fields, 88 tools. [WELCOME_APP.md](WELCOME_APP.md) |
-| **The desktop** | GNOME with plain light and dark windows, help in the corner of the screen, and a desert that follows the time of day. [BRANDING.md](BRANDING.md) |
+| **The desktop** | GNOME with plain light and dark windows, help in the corner of the screen, a ring clock on the login screen, and a desert that follows the time of day. [BRANDING.md](BRANDING.md) |
+
+| I'm Stuck | Focus, during the minute of waiting |
+|---|---|
+| ![A problem with two hints and things to read](previews/system/stuck.png) | ![A ring filling up, with one button to keep blocking](previews/system/focus-minute.png) |
+| **The login screen** | **The installer** |
+| ![A ring clock over the desert](previews/system/login.png) | ![Choosing a disk](previews/system/installer.png) |
+
+More in [previews/system](previews/system).
+
+## Where it stands
+
+In development. There is no download yet, so you build the ISO yourself. It has
+only run in virtual machines so far, not on real hardware.
+
+| Installing | Installs | Starts afterwards |
+|---|---|---|
+| Encrypted disk, UEFI with Secure Boot | yes | yes |
+| Whole disk, BIOS | yes | yes |
+| Whole disk, UEFI, not encrypted | yes | not tested yet |
+| Next to Windows (a stand-in, not real Windows) | yes | not tested yet |
+
+Don't install it next to a Windows you care about yet.
 
 ## Build it
 
@@ -35,20 +59,20 @@ remove old runs when you need the space.
 | Path | |
 |---|---|
 | `rootfs/` | The base: package list, apt sources, shell extensions |
-| `overlay/` | Everything Periphery adds, at its real path |
+| `overlay/` | Everything Periphery adds, at its real path. Our apps are in `usr/share/periphery-*` |
 | `apply-overlay.sh` | Copies `overlay/` into a system folder |
 | `full-build.sh`, `build.sh` | Base + overlay → system image → ISO |
 | `branding/make-images.py` | Draws the boot, login and installer images |
 | `tests/` | See below |
 
-The ISO starts on UEFI (with Secure Boot on) and has BIOS boot code too. It uses
+The ISO starts on UEFI, with Secure Boot on, and on BIOS. It uses
 Ubuntu's signed shim, GRUB and kernel.
 
 ## Tests
 
 ```bash
 python3 tests/test_focus.py     # the blocker, on a throwaway folder
-python3 tests/test_stuck.py     # I'm Stuck; needs GTK 4 and a display
+python3 tests/test_stuck.py     # I'm Stuck; its window tests need a display
 python3 tests/test_library.py   # the Library's list and window
 python3 tests/test_installer.py # the installer's decisions; touches no disk
 python3 tests/check_links.py    # every link in Library and I'm Stuck
@@ -61,7 +85,8 @@ Our own, in `overlay/usr/share/periphery-installer/`. The window
 (`periphery_installer.py`) asks the questions, and `engine.py` does the work with
 Ubuntu's standard tools: `sfdisk`, `cryptsetup`, `unsquashfs`, `grub-install`. It
 can use a whole disk or make room next to Windows, with or without encryption,
-and it works without internet. Its log ends up in `/var/log/installer/`.
+and everything it must have is on the ISO. Online, it also suggests your
+time zone and fetches your language's translations. Its log ends up in `/var/log/installer/`.
 
 Calamares is still on the ISO for people who want to choose their partitions
 themselves ("Choose partitions yourself…" on the disk page).
