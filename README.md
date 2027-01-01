@@ -139,6 +139,8 @@ apt install -y \
   plymouth-label \
   python3-pyqt5 \
   man-db manpages manpages-dev \
+  ubuntu-desktop-minimal ptyxis gnome-shell-extension-user-theme \
+  python3-gi gir1.2-adw-1 fonts-jetbrains-mono fastfetch \
   calamares calamares-settings-kubuntu
 ```
 
@@ -150,7 +152,10 @@ apt install -y \
 - `plymouth-label` is required for the custom Plymouth theme's text
   rendering; without it, `update-initramfs` warns about a missing
   `label-pango.so` plugin.
-- `python3-pyqt5` is required for the Periphery Welcome and I'm Stuck apps.
+- `python3-pyqt5` is required for the Periphery Welcome app.
+- I'm Stuck is a GNOME app: `python3-gi`, `gir1.2-adw-1`.
+- The GNOME desktop and theme: `ubuntu-desktop-minimal`, `ptyxis`,
+  `gnome-shell-extension-user-theme`, `fonts-jetbrains-mono`, `fastfetch`.
 - `man-db`, `manpages` and `manpages-dev` provide the offline man pages that
   I'm Stuck opens (`gcc` and `gdb` pages come with those tools).
 - `calamares` + `calamares-settings-kubuntu` provide the graphical installer

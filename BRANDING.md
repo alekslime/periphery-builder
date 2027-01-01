@@ -98,3 +98,24 @@ and Moonrise.
 - Picker entries: `/usr/share/gnome-background-properties/periphery.xml`
 - Defaults: `/usr/share/glib-2.0/schemas/90_periphery.gschema.override`,
   compiled by `full-build.sh`
+
+## GNOME theme
+
+Base colour is the terminal green `#14201B`, with `#1A2822` windows, `#24362E`
+cards, gold `#D6A85D` and cream `#EEEADD`.
+
+| Part | Path |
+|---|---|
+| Top bar, menus, dock, overview | `/usr/share/themes/Periphery/gnome-shell/` |
+| App colours (dark style only) | `/etc/skel/.config/gtk-4.0/gtk.css`, `gtk-3.0/gtk.css` |
+| Icons (Terminal, I'm Stuck, Welcome, app grid) | `/usr/share/icons/Periphery/` |
+| Terminal palette | `/etc/skel/.local/share/org.gnome.Ptyxis/palettes/` |
+| Prompt, `fastfetch` logo | `/usr/share/periphery/`, `/etc/fastfetch/` |
+| Defaults (dock, fonts, pinned apps) | `90_periphery.gschema.override` |
+
+The logo is a green disc with a **cream** dot. Dot position in disc radii:
+0.442 right, 0.388 up, radius 0.228.
+
+Screenshots in `previews/gnome/` are from a real GNOME Shell 50.1 running
+headless. Not themed yet: the login screen (GDM), the Welcome app, and the
+Calamares packages for GNOME.
