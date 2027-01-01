@@ -51,6 +51,10 @@ below) with the packages listed in **Rootfs dependencies**.
   chatbots, code assistants, AI search, and homework mills blocked; the
   student can disable it per category or temporarily at any time. See
   `FOCUS.md`.
+- **I'm Stuck** — an offline, no-AI app for when a problem won't budge:
+  describe it, get hints one at a time (never the answer), find something to
+  read, and keep a notebook of what solved it. C is the first subject. See
+  `STUCK.md`.
 - **Overlay system** (`apply-overlay.sh` + `overlay/`) — every rootfs
   customization above is tracked as real files in this repo, applied
   reproducibly, instead of living only as manual edits inside a live shell.
@@ -81,6 +85,8 @@ periphery-builder/
 ├── BRANDING.md          # branding asset details, install steps, verified-vs-best-effort status
 ├── WELCOME_APP.md       # Welcome app architecture, install methods, boot-test checklist
 ├── FOCUS.md             # Focus filter design, commands, boot-test checklist, limitations
+├── STUCK.md             # I'm Stuck app: how it works, how to add a subject
+├── tests/               # I'm Stuck tests
 └── HANDOFF.md           # phase-by-phase build log: what broke, root causes, fixes
 ```
 
@@ -132,6 +138,7 @@ apt install -y \
   xorriso mtools \
   plymouth-label \
   python3-pyqt5 \
+  man-db manpages manpages-dev \
   calamares calamares-settings-kubuntu
 ```
 
@@ -143,7 +150,9 @@ apt install -y \
 - `plymouth-label` is required for the custom Plymouth theme's text
   rendering; without it, `update-initramfs` warns about a missing
   `label-pango.so` plugin.
-- `python3-pyqt5` is required for the Periphery Welcome app.
+- `python3-pyqt5` is required for the Periphery Welcome and I'm Stuck apps.
+- `man-db`, `manpages` and `manpages-dev` provide the offline man pages that
+  I'm Stuck opens (`gcc` and `gdb` pages come with those tools).
 - `calamares` + `calamares-settings-kubuntu` provide the graphical installer
   (verified present on resolute: Calamares 3.3.14, settings 1:26.04.12).
 
