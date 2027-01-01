@@ -3,6 +3,7 @@
 set -u
 # What only the live session needs.
 rm -rf /etc/calamares /usr/share/applications/periphery-installer.desktop /usr/bin/calamares-launch-normal \
+    /usr/local/share/applications/calamares.desktop /usr/share/periphery-installer /usr/bin/periphery-installer \
     /etc/casper.conf /etc/sudoers.d/casper /etc/apt/sources.list.d/cdrom.sources
 apt-get -y -q --purge autoremove || true
 # Casper blocks this on the live session; the installed system needs it.

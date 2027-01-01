@@ -127,7 +127,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
             pill("Look Around", self.close), pill("Install Periphery", self._open_installer, "suggested-action")))
 
     def _open_installer(self):
-        subprocess.Popen(["/usr/bin/calamares-launch-normal"], start_new_session=True)
+        subprocess.Popen(["/usr/bin/periphery-installer"], start_new_session=True)
         self.close()
 
     def _hello_page(self):

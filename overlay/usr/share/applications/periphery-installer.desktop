@@ -1,12 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Install Periphery OS
-GenericName=Install Periphery OS
-Comment=Install Periphery OS
-Exec=/usr/bin/calamares-launch-normal
-Icon=periphery-logo
+Name=Install Periphery
+Comment=Put Periphery on this computer
+Exec=/usr/bin/periphery-installer
+Icon=calamares
 Terminal=false
-Categories=System;Settings;
-Keywords=installer;calamares;system;periphery;
+Categories=System;
+Keywords=installer;install;disk;setup;
 StartupNotify=true
-StartupWMClass=calamares
+StartupWMClass=org.periphery.Installer
