@@ -1,0 +1,74 @@
+<background>
+  <!-- One day in the Periphery desert. Starts at 05:30 and must add up to 24 hours.
+       The start date is in winter on purpose: during daylight saving time the whole
+       day then runs an hour later, like the real one. -->
+  <starttime>
+    <year>2026</year><month>1</month><day>1</day>
+    <hour>5</hour><minute>30</minute><second>0</second>
+  </starttime>
+
+  <!-- 05:30 -->
+  <transition type="overlay">
+    <duration>3600.0</duration>
+    <from>/usr/share/backgrounds/periphery/desert-night.jpg</from>
+    <to>/usr/share/backgrounds/periphery/desert-dawn.jpg</to>
+  </transition>
+
+  <!-- 06:30 -->
+  <static>
+    <duration>3600.0</duration>
+    <file>/usr/share/backgrounds/periphery/desert-dawn.jpg</file>
+  </static>
+
+  <!-- 07:30 -->
+  <transition type="overlay">
+    <duration>5400.0</duration>
+    <from>/usr/share/backgrounds/periphery/desert-dawn.jpg</from>
+    <to>/usr/share/backgrounds/periphery/periphery-wallpaper-4k.jpg</to>
+  </transition>
+
+  <!-- 09:00 -->
+  <static>
+    <duration>25200.0</duration>
+    <file>/usr/share/backgrounds/periphery/periphery-wallpaper-4k.jpg</file>
+  </static>
+
+  <!-- 16:00 -->
+  <transition type="overlay">
+    <duration>5400.0</duration>
+    <from>/usr/share/backgrounds/periphery/periphery-wallpaper-4k.jpg</from>
+    <to>/usr/share/backgrounds/periphery/desert-golden.jpg</to>
+  </transition>
+
+  <!-- 17:30 -->
+  <static>
+    <duration>3600.0</duration>
+    <file>/usr/share/backgrounds/periphery/desert-golden.jpg</file>
+  </static>
+
+  <!-- 18:30 -->
+  <transition type="overlay">
+    <duration>3600.0</duration>
+    <from>/usr/share/backgrounds/periphery/desert-golden.jpg</from>
+    <to>/usr/share/backgrounds/periphery/desert-dusk.jpg</to>
+  </transition>
+
+  <!-- 19:30 -->
+  <static>
+    <duration>3600.0</duration>
+    <file>/usr/share/backgrounds/periphery/desert-dusk.jpg</file>
+  </static>
+
+  <!-- 20:30 -->
+  <transition type="overlay">
+    <duration>3600.0</duration>
+    <from>/usr/share/backgrounds/periphery/desert-dusk.jpg</from>
+    <to>/usr/share/backgrounds/periphery/desert-night.jpg</to>
+  </transition>
+
+  <!-- 21:30 -->
+  <static>
+    <duration>28800.0</duration>
+    <file>/usr/share/backgrounds/periphery/desert-night.jpg</file>
+  </static>
+</background>
