@@ -1,0 +1,9 @@
+/* Only what Blur my Shell and Ubuntu's accent colour would otherwise repaint.
+   Everything else is in /usr/share/themes/Periphery/gnome-shell/gnome-shell.css */
+#calendarArea .calendar .calendar-day.calendar-today, #calendarArea .calendar .calendar-day.calendar-today:selected, #calendarArea .calendar .calendar-day.calendar-today:focus { background-color: #C8B08A !important; color: #14201B !important; }
+#calendarArea .calendar .calendar-day.calendar-today:hover, #calendarArea .calendar .calendar-day.calendar-today:selected:hover { background-color: #D6C29F !important; color: #14201B !important; }
+.popup-menu .quick-settings .quick-toggle.button:checked, .popup-menu .quick-settings .quick-toggle:checked, .popup-menu .quick-settings .quick-toggle-has-menu .quick-toggle:checked, .popup-menu .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked { background-color: #C8B08A !important; color: #14201B !important; }
+.popup-menu .quick-settings .quick-toggle.button:checked:hover, .popup-menu .quick-settings .quick-toggle:checked:hover, .popup-menu .quick-settings .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover { background-color: #D6C29F !important; color: #14201B !important; }
+.slider { -barlevel-active-background-color: #C8B08A !important; }
+.show-apps-icon, .show-apps .show-apps-icon, .show-apps .overview-icon .show-apps-icon { color: #4A7A68 !important; warning-color: #F1EEE4 !important; }
+.modal-dialog-button:default, .button:default { background-color: #C8B08A !important; color: #14201B !important; }
