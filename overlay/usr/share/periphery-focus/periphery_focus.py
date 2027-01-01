@@ -63,7 +63,7 @@ def pill(text, slot, *css):
 
 class FocusWindow(Adw.ApplicationWindow):
     def __init__(self, **kwargs):
-        super().__init__(title="Focus", default_width=560, default_height=760, **kwargs)
+        super().__init__(title="Focus", default_width=560, default_height=720, **kwargs)
         self.categories = [read_category(f) for f in sorted(LISTS.glob("*.txt"))]
         self.process = None
         self.syncing = False
@@ -164,13 +164,14 @@ class FocusWindow(Adw.ApplicationWindow):
         self.history.set_visible(bool(lines))
 
     def _switched(self, row, _property, category):
-        if self.syncing:
+        # Setting the switch back below also ends up here, so only act on a real difference.
+        if self.syncing or row.get_active() == (category["id"] in read_enabled(self.categories)):
             return
         if row.get_active():
             self._run("on", category["id"])
         else:
             self._ask(f"Open {category['title'].lower()}", [category["id"]])
-        self.refresh()      # the switch follows the real state, not the click
+        GLib.idle_add(self.refresh)     # the switch follows the real state, not the click
 
     # ---------- Turning something off ----------
 

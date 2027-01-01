@@ -325,11 +325,11 @@ class WelcomeWindow(Adw.ApplicationWindow):
         for icon, title, text, app in (
                 ("periphery-stuck", "I'm Stuck", "Hints, one at a time. Never the answer.", "periphery-stuck"),
                 ("periphery-library", "Library", "Good books, courses and practice, all free.", "periphery-library"),
-                ("periphery-focus", "Focus", "What keeps AI out. You decide, but not on impulse.", "periphery-focus")):
+                ("periphery-focus", "Focus", "What keeps AI out. You decide, but not on impulse.", "periphery-focus app")):
             row = Adw.ActionRow(title=title, subtitle=text, activatable=True, use_markup=False)
             row.add_prefix(Gtk.Image(icon_name=icon, pixel_size=44, margin_top=8, margin_bottom=8))
             row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-            row.connect("activated", lambda _r, a=app: subprocess.Popen([a], start_new_session=True))
+            row.connect("activated", lambda _r, a=app: subprocess.Popen(a.split(), start_new_session=True))
             listing.append(row)
         box.append(listing)
         if any("groups" in self.data["tools"][i] for i in self.states_done()):
