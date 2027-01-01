@@ -1,0 +1,5 @@
+# Periphery Focus — download sources for ready-made local chat models.
+
+ollama.com
+registry.ollama.ai
+lmstudio.ai
