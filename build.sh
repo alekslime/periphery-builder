@@ -19,6 +19,7 @@ fi
 echo "==> Start menu"
 mkdir -p "$WORK" "$ISO_STAGING"/{boot/grub/themes,EFI/boot,.disk}
 cp -r "$GRUB/x86_64-efi" "$GRUB/i386-pc" "$ISO_STAGING/boot/grub/"
+cp "$ROOTFS/usr/share/grub/unicode.pf2" "$ISO_STAGING/boot/grub/"
 cp -r "$ROOTFS/usr/share/grub/themes/periphery" "$ISO_STAGING/boot/grub/themes/"
 echo "Periphery OS - $(date +%Y%m%d)" > "$ISO_STAGING/.disk/info"
 cat > "$ISO_STAGING/boot/grub/grub.cfg" <<'CFG'
@@ -27,6 +28,9 @@ set timeout=8
 set theme_dir=/boot/grub/themes/periphery
 loadfont $theme_dir/ubuntu-16.pf2
 loadfont $theme_dir/ubuntu-18.pf2
+loadfont /boot/grub/unicode.pf2
+# The text console needs a narrow font, or graphics mode refuses to start.
+set gfxterm_font="Unifont Regular 16"
 set gfxmode=auto
 insmod all_video
 insmod gfxterm

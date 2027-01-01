@@ -3,7 +3,7 @@
 # has to work with both.
 title-text: ""
 desktop-color: "#14201B"
-terminal-font: "Ubuntu Regular 16"
+terminal-font: "Unifont Regular 16"
 terminal-left: "0"
 terminal-top: "0"
 terminal-width: "100%"
