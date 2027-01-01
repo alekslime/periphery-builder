@@ -85,3 +85,16 @@ If it's not `breeze`, move `theme.conf.user` to
 - [ ] KInfoCenter / "About This System" shows the Periphery icon, not a blank/broken image
 - [ ] Calamares welcome page shows the Periphery name, banner art, and green/gold sidebar
 - [ ] Calamares slideshow cycles Periphery slides over the desert wallpaper during install
+
+## GNOME wallpaper
+
+The default is `desert-day.xml`: one desert photo in five lights (dawn, day,
+golden hour, dusk, night) that fade into each other over 24 hours. The times are
+fixed clock times, not the real sunrise and sunset. Each light is also in the
+picker on its own, along with Eclipse, Edge, Mars over Dunes, Artemis Eclipse
+and Moonrise.
+
+- Images and sources: `/usr/share/backgrounds/periphery/` (`CREDITS.md`)
+- Picker entries: `/usr/share/gnome-background-properties/periphery.xml`
+- Defaults: `/usr/share/glib-2.0/schemas/90_periphery.gschema.override`,
+  compiled by `full-build.sh`
