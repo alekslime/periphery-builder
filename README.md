@@ -13,7 +13,7 @@ on takes a reason and a minute of waiting, and that's all.
 |---|---|
 | **Focus** | Blocks AI chatbots, code assistants, AI search, homework sites and more, in the whole system and in the browsers. [FOCUS.md](FOCUS.md) |
 | **I'm Stuck** | Hints one at a time, never the answer, and a notebook of what solved it. C, Python and maths so far. [STUCK.md](STUCK.md) |
-| **Library** | Free books, courses and practice for 22 subjects. The Python and C manuals work offline. |
+| **Library** | Free books, courses and practice for 22 subjects. 136 books with covers. The Python and C manuals work offline. |
 | **Welcome** | Pick what you study and it installs the tools: 17 fields, 88 tools. [WELCOME_APP.md](WELCOME_APP.md) |
 | **The desktop** | GNOME with plain light and dark windows, help in the corner of the screen, and a desert that follows the time of day. [BRANDING.md](BRANDING.md) |
 
@@ -49,15 +49,24 @@ Ubuntu's signed shim, GRUB and kernel.
 ```bash
 python3 tests/test_focus.py     # the blocker, on a throwaway folder
 python3 tests/test_stuck.py     # I'm Stuck; needs GTK 4 and a display
+python3 tests/test_library.py   # the Library's list and window
+python3 tests/test_installer.py # the installer's decisions; touches no disk
 python3 tests/check_links.py    # every link in Library and I'm Stuck
 python3 tests/check_tools.py    # every tool in Welcome; run it on Ubuntu 26.04
 ```
 
 ## The installer
 
-Calamares, set up to look like the rest of the desktop and to work without
-internet. Its steps are in `overlay/etc/calamares/settings.conf`, and
-`overlay/usr/libexec/periphery-finish-install` runs last, inside the new
-system. It takes the installer off the disk and makes sure AI is blocked.
+Our own, in `overlay/usr/share/periphery-installer/`. The window
+(`periphery_installer.py`) asks the questions, and `engine.py` does the work with
+Ubuntu's standard tools: `sfdisk`, `cryptsetup`, `unsquashfs`, `grub-install`. It
+can use a whole disk or make room next to Windows, with or without encryption,
+and it works without internet. Its log ends up in `/var/log/installer/`.
+
+Calamares is still on the ISO for people who want to choose their partitions
+themselves ("Choose partitions yourself…" on the disk page).
+
+Both finish with `overlay/usr/libexec/periphery-finish-install`, inside the new
+system. It takes the installers off the disk and makes sure AI is blocked.
 
 [HANDOFF.md](HANDOFF.md) is the log of the earlier KDE-based version.

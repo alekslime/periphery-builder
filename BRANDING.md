@@ -10,7 +10,7 @@ desert, the icons and one green for the things you press.
 | Text | `#1D1D1F` | `#F5F5F7` | Text |
 | Button green | `#2F7D61` | `#368467` | Switches, main buttons, selection |
 
-The boot screens, login screen and installer still use the older dark green
+The boot screens and Calamares still use the older dark green
 (`#14201B`), sand (`#C8B08A`) and cream (`#F1EEE4`).
 
 The logo is a green disc with a **cream** dot, between the centre and the edge.
@@ -27,9 +27,12 @@ Dot position in disc radii: 0.442 right, 0.388 up, radius 0.228.
 | Terminal palette, prompt, `fastfetch` | `etc/skel/.local/share/org.gnome.Ptyxis/palettes/`, `usr/share/periphery/`, `etc/fastfetch/` |
 | Boot splash | `usr/share/plymouth/themes/periphery/` |
 | Start menu | `usr/share/grub/themes/periphery/` |
-| Installer | `etc/calamares/branding/periphery/` |
+| Login and lock screens: the ring clock | `usr/share/gnome-shell/extensions/periphery-login@periphery-os/` |
+| Installer | `usr/share/periphery-installer/` |
+| Book covers in the Library | Drawn by `usr/share/periphery-library/covers.py` |
+| Installer for choosing partitions (Calamares) | `etc/calamares/branding/periphery/` |
 
-The images for the boot splash, start menu, login screen and installer are
+The images for the boot splash, start menu and Calamares are
 drawn by `branding/make-images.py`.
 
 Every movement in the desktop uses the springs in `modules/spring.js`. GNOME turns
