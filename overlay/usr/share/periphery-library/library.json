@@ -50,7 +50,7 @@
 ["course", "Full Stack Open", "https://fullstackopen.com/en/", "University of Helsinki, modern web applications"],
 ["practice", "Flexbox Froggy", "https://flexboxfroggy.com/", "Learn page layout by moving frogs"]]},
 {"name": "Databases", "icon": "drive-multidisk-symbolic", "items": [
-["course", "CMU 15-445: Database Systems", "https://15445.courses.cs.cmu.edu/", "How databases are built inside"],
+["course", "Berkeley CS 186: Database Systems", "https://cs186berkeley.net/", "How databases are built inside"],
 ["practice", "SQLBolt", "https://sqlbolt.com/", "Learn SQL in short interactive lessons"],
 ["reference", "Use The Index, Luke", "https://use-the-index-luke.com/", "Why your query is slow"],
 ["reference", "PostgreSQL tutorial", "https://www.postgresql.org/docs/current/tutorial.html", "From the official manual"]]},
@@ -59,7 +59,7 @@
 ["book", "Computer Networks: A Systems Approach", "https://book.systemsapproach.org/", "The full textbook, open"],
 ["reference", "Wireshark User's Guide", "https://www.wireshark.org/docs/wsug_html_chunked/", "Look at the packets yourself"]]},
 {"name": "Security", "icon": "security-high-symbolic", "items": [
-["practice", "picoCTF", "https://picoctf.org/", "Puzzles made for students"],
+["practice", "OverTheWire", "https://overthewire.org/wargames/", "Security games, from first steps to hard"],
 ["course", "Web Security Academy", "https://portswigger.net/web-security", "Free labs on every common web attack"],
 ["practice", "pwn.college", "https://pwn.college/", "Arizona State's security course, hands-on"],
 ["practice", "The Cryptopals Challenges", "https://cryptopals.com/", "Break real cryptography, step by step"],
@@ -95,7 +95,7 @@
 ["book", "University Physics Volume 1", "https://openstax.org/details/books/university-physics-volume-1", "OpenStax, with many problems"],
 ["course", "MIT 8.01: Classical Mechanics", "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/", "A full course with solutions"],
 ["practice", "PhET simulations", "https://phet.colorado.edu/", "Change one thing and see what happens"],
-["reference", "HyperPhysics", "http://hyperphysics.phy-astr.gsu.edu/hbase/index.html", "A map of all of physics"]]},
+["reference", "The Physics Classroom", "https://www.physicsclassroom.com/", "Clear explanations, one idea at a time"]]},
 {"name": "Engineering", "icon": "applications-engineering-symbolic", "items": [
 ["book", "Engineering Statics", "https://engineeringstatics.org/", "Open and interactive"],
 ["course", "MIT 2.003: Dynamics and Control", "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/", "How things move, and why"],
