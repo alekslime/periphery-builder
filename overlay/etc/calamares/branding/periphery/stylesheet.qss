@@ -1,0 +1,52 @@
+/* Periphery's installer, drawn to sit next to GNOME's own windows. */
+* { font-family: "Ubuntu Sans", "Ubuntu"; font-size: 11pt; color: #F1EEE4; }
+QWidget { background-color: #1B2923; selection-background-color: #C8B08A; selection-color: #14201B; }
+QLabel, QCheckBox, QRadioButton, QGroupBox { background: transparent; }
+QLabel:disabled, QCheckBox:disabled, QRadioButton:disabled { color: #7E9087; }
+#sidebarApp, #sidebarApp * { background-color: #14201B; }
+
+QPushButton, QToolButton {
+    background-color: #2F4339; border: none; border-radius: 9px; padding: 9px 18px; font-weight: bold; min-height: 18px;
+}
+QPushButton:hover, QToolButton:hover { background-color: #3A5146; }
+QPushButton:pressed, QToolButton:pressed { background-color: #27392F; }
+QPushButton:focus { border: 2px solid #C8B08A; padding: 7px 16px; }
+QPushButton:disabled { background-color: #22322A; color: #6F8178; }
+#view-button-next, #view-button-back, #view-button-cancel, #aboutButton { qproperty-iconSize: 0px 0px; }
+#view-button-next { background-color: #C8B08A; color: #14201B; }
+#view-button-next:hover { background-color: #D5C09D; }
+#view-button-next:disabled { background-color: #4B4A3B; color: #8D8975; }
+
+QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit {
+    background-color: #2A3C33; border: 2px solid transparent; border-radius: 9px; padding: 7px 10px; min-height: 20px;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #C8B08A; }
+QComboBox::drop-down { border: none; width: 28px; }
+QComboBox QAbstractItemView { background-color: #2A3C33; border: none; padding: 4px; outline: none; }
+
+QAbstractItemView { background-color: #22322A; border: none; border-radius: 12px; outline: none; padding: 4px; }
+QAbstractItemView::item { padding: 7px; border-radius: 7px; }
+QAbstractItemView::item:selected { background-color: #C8B08A; color: #14201B; }
+QHeaderView::section { background-color: #22322A; border: none; padding: 6px; font-weight: bold; }
+
+QProgressBar {
+    background-color: #2F4339; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; color: transparent;
+}
+QProgressBar::chunk { background-color: #C8B08A; border-radius: 4px; }
+
+QScrollBar:vertical { background: transparent; width: 10px; }
+QScrollBar:horizontal { background: transparent; height: 10px; }
+QScrollBar::handle { background-color: #4B6156; border-radius: 4px; min-height: 30px; min-width: 30px; margin: 1px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 18px; height: 18px; border: 2px solid #6F8178; background: transparent;
+}
+QCheckBox::indicator { border-radius: 5px; }
+QRadioButton::indicator { border-radius: 11px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #C8B08A; border-color: #C8B08A; }
+QToolTip { background-color: #14201B; border: 1px solid #3A5146; padding: 5px; }
+
+/* Calamares always writes this legend in black. */
+PartitionLabelsView { background-color: #AEBDB4; border-radius: 9px; }

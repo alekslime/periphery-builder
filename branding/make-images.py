@@ -48,7 +48,9 @@ def main():
     box(320, 46, 12, "#22352D", SAND).save(PLYMOUTH / "entry.png")
     circle(9, CREAM).save(PLYMOUTH / "bullet.png")
 
-    logo(128).save(CALAMARES / "logo.png")
+    side = Image.new("RGBA", (160, 160))        # the sidebar leaves no room around it
+    side.alpha_composite(logo(104), (28, 30))
+    side.save(CALAMARES / "logo.png")
     logo(160).save(CALAMARES / "banner.png")
 
     logo(112).save(GRUB / "logo.png")

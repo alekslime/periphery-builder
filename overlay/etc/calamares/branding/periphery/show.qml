@@ -1,170 +1,73 @@
 import QtQuick 2.0
 
-// Periphery OS — Calamares install slideshow.
-//
-// Pure QtQuick 2.0 (no calamares.slideshow components), so it runs on any
-// Calamares 3.x. Written for slideshowAPI 1: the timer autostarts when the
-// page loads. onActivate/onLeave are honored if the API is ever bumped to 2.
+// Shown while the system is being copied to the disk.
 Item {
     id: root
     clip: true
 
     property int slideIndex: 0
     property var slides: [
-        {
-            "title": "Welcome to Periphery OS",
-            "text": "A deliberate-practice Linux for CS and CE students. No shortcuts here — just you, the docs, and the machine."
-        },
-        {
-            "title": "AI-free by default",
-            "text": "Periphery Focus blocks AI chatbots, code assistants, and answer mills out of the box. Relax it any time — it is your machine."
-        },
-        {
-            "title": "Tools for your field",
-            "text": "After install, the Welcome app sets up your field's toolchain: 11 fields, 51 verified tools, one click each."
-        },
-        {
-            "title": "Learn like an engineer",
-            "text": "Read the man pages. Break things. Debug them. That is the whole method — welcome to the periphery."
-        }
+        { "title": "Made for learning", "text": "The system stays out of the way. What you make here is yours." },
+        { "title": "AI is blocked", "text": "Chatbots, code assistants and AI answers are kept out from the first start. It's your computer, so you can change that in Focus." },
+        { "title": "Tools for your subject", "text": "After the restart, tell Welcome what you study and it installs what you need." },
+        { "title": "When you get stuck", "text": "I'm Stuck gives you one hint at a time. Library has the books, courses and exercises." }
     ]
 
-    function onActivate() {
-        slideIndex = 0;
-        advanceTimer.restart();
-    }
-
-    function onLeave() {
-        advanceTimer.stop();
-    }
+    function onActivate() { slideIndex = 0; advance.restart(); }
+    function onLeave() { advance.stop(); }
 
     Image {
-        id: background
         anchors.fill: parent
-        source: "file:///usr/share/backgrounds/periphery/periphery-wallpaper.jpg"
+        source: "file:///usr/share/backgrounds/periphery/desert-dusk.jpg"
+        sourceSize.width: 1600
         fillMode: Image.PreserveAspectCrop
     }
-
     Rectangle {
         anchors.fill: parent
-        color: "#17231F"
-        opacity: 0.55
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#3014201B" }
+            GradientStop { position: 1.0; color: "#F014201B" }
+        }
     }
-
-    Rectangle {
-        id: logoBadge
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.margins: 22
-        width: 76
-        height: 76
-        radius: 38
-        color: "#F1EEE4"
-        opacity: 0.92
-    }
-
-    Image {
-        id: logo
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.margins: 28
-        source: "logo.png"
-        width: 64
-        height: 64
-        fillMode: Image.PreserveAspectFit
-    }
-
-    Item {
+    Column {
         id: content
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: dots.top
-        anchors.leftMargin: 36
-        anchors.rightMargin: 36
-        anchors.bottomMargin: 20
-        height: titleText.height + bodyText.height + goldRule.height + 32
-
-        Rectangle {
-            id: goldRule
-            width: 64
-            height: 4
-            color: "#D6A85D"
+        anchors { left: parent.left; right: parent.right; bottom: dots.top; margins: 36; bottomMargin: 24 }
+        spacing: 8
+        Text {
+            width: parent.width
+            text: root.slides[root.slideIndex].title
+            color: "#F1EEE4"
+            font { family: "Ubuntu Sans"; pixelSize: 30; bold: true }
         }
         Text {
-            id: titleText
-            anchors.top: goldRule.bottom
-            anchors.topMargin: 12
-            width: parent.width
-            text: slides[slideIndex].title
-            color: "#F1EEE4"
-            font.pixelSize: 30
-            font.bold: true
-            style: Text.Outline
-            styleColor: "#17231F"
-        }
-        Text {
-            id: bodyText
-            anchors.top: titleText.bottom
-            anchors.topMargin: 8
-            width: parent.width
-            text: slides[slideIndex].text
-            color: "#F1EEE4"
-            font.pixelSize: 16
+            width: Math.min(parent.width, 560)
+            text: root.slides[root.slideIndex].text
+            color: "#DDE2DA"
+            font { family: "Ubuntu Sans"; pixelSize: 16 }
+            lineHeight: 1.25
             wrapMode: Text.WordWrap
-            style: Text.Outline
-            styleColor: "#17231F"
         }
     }
-
     Row {
         id: dots
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 36
-        anchors.bottomMargin: 28
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 36; bottomMargin: 28 }
         spacing: 8
-
         Repeater {
-            model: slides.length
+            model: root.slides.length
             Rectangle {
-                width: 28
-                height: 6
-                radius: 3
-                color: index === slideIndex ? "#D6A85D" : "#F1EEE4"
-                opacity: index === slideIndex ? 1.0 : 0.45
+                width: index === root.slideIndex ? 24 : 8
+                height: 8
+                radius: 4
+                color: index === root.slideIndex ? "#C8B08A" : "#80F1EEE4"
+                Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
             }
         }
     }
-
-    Timer {
-        id: advanceTimer
-        interval: 8000
-        repeat: true
-        running: true
-        onTriggered: fadeOut.start()
-    }
-
+    Timer { id: advance; interval: 8000; repeat: true; running: true; onTriggered: change.start() }
     SequentialAnimation {
-        id: fadeOut
-        NumberAnimation {
-            target: content
-            property: "opacity"
-            to: 0
-            duration: 400
-        }
-        ScriptAction {
-            script: {
-                slideIndex = (slideIndex + 1) % slides.length;
-                fadeIn.start();
-            }
-        }
-    }
-
-    NumberAnimation {
-        id: fadeIn
-        target: content
-        property: "opacity"
-        to: 1
-        duration: 400
+        id: change
+        NumberAnimation { target: content; property: "opacity"; to: 0; duration: 300; easing.type: Easing.InCubic }
+        ScriptAction { script: root.slideIndex = (root.slideIndex + 1) % root.slides.length }
+        NumberAnimation { target: content; property: "opacity"; to: 1; duration: 300; easing.type: Easing.OutCubic }
     }
 }
