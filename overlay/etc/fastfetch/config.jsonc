@@ -1,0 +1,19 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": { "type": "file", "source": "/usr/share/periphery/logo.txt", "padding": { "left": 2, "right": 4, "top": 1 } },
+    "display": { "separator": "  ", "color": { "keys": "green" }, "key": { "width": 11 } },
+    "modules": [
+        "break", "break",
+        { "type": "title", "color": { "user": "yellow", "at": "white", "host": "yellow" } },
+        "break",
+        { "type": "os", "key": "system", "format": "{pretty-name}" },
+        { "type": "kernel", "key": "kernel", "format": "{release}" },
+        { "type": "de", "key": "desktop" },
+        { "type": "shell", "key": "shell" },
+        { "type": "memory", "key": "memory" },
+        { "type": "disk", "key": "disk", "folders": "/" },
+        { "type": "uptime", "key": "uptime" },
+        "break",
+        { "type": "colors", "symbol": "circle" }
+    ]
+}
