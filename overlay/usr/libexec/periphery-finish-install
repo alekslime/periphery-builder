@@ -1,0 +1,20 @@
+#!/bin/bash
+# Runs inside the freshly installed system, at the end of the installer.
+set -u
+# What only the live session needs.
+rm -rf /etc/calamares /usr/share/applications/periphery-installer.desktop /usr/bin/calamares-launch-normal \
+    /etc/casper.conf /etc/sudoers.d/casper /etc/apt/sources.list.d/cdrom.sources
+apt-get -y -q --purge autoremove || true
+# Casper blocks this on the live session; the installed system needs it.
+if [ -e /usr/sbin/update-initramfs.distrib ]; then
+    dpkg-divert --quiet --remove --rename /usr/sbin/update-initramfs || true
+fi
+# AI stays blocked from the first boot, whatever happened to /etc/hosts on the way.
+name="$(cat /etc/hostname)"
+if ! grep -q '^127\.0\.1\.1' /etc/hosts; then
+    sed -i "1a 127.0.1.1\t$name" /etc/hosts
+else
+    sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$name/" /etc/hosts
+fi
+/usr/bin/periphery-focus on --quiet
+exit 0

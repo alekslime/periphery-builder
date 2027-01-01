@@ -1,16 +1,6 @@
 #!/bin/bash
-#
-# Launch Calamares normally.
-
-if [ -e '/etc/calamares/OEM_MODE_ACTIVATED' ]; then
-  msg="$(cat <<EOL
-The installer was previously run in OEM mode. Please reboot to reset the
-configuration and try again.
-EOL
-  )";
-  kdialog --msgbox "${msg}";
-  exit 1;
-fi
-
-export BROWSER='sudo -H -u kubuntu firefox'
-pkexec calamares -D8;
+# Starts the installer from the live session, as root but on the student's own display.
+# Through XWayland, because then GNOME draws the title bar and it matches every other window.
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,DISPLAY,XAUTHORITY,XDG_CURRENT_DESKTOP,LANG \
+    env QT_QPA_PLATFORM=xcb QT_QPA_PLATFORMTHEME=gtk3 GTK_THEME=Yaru-dark QT_STYLE_OVERRIDE=Fusion HOME=/root \
+    calamares "$@"

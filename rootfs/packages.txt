@@ -78,6 +78,7 @@ ca-certificates
 # --- installer (removed from the disk after installing) ---
 calamares
 calamares-settings-ubuntu-common
+rsync
 qml6-module-qtquick
 qt6-wayland
 qt6-svg-plugins
