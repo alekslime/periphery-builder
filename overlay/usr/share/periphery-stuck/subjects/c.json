@@ -1,0 +1,178 @@
+{
+    "name": "C",
+    "topics": [
+        {
+            "id": "compiler-errors",
+            "name": "It won't compile",
+            "match": ["error:", "expected ';'", "undeclared", "implicit declaration", "incompatible", "won't compile", "warning:"],
+            "hints": [
+                "Scroll up to the very first error and ignore the rest for now. One mistake often causes a whole page of messages.",
+                "Read that message as file:line:column. Look at that line, then at the line just above it.",
+                "Say the message in your own words. What did the compiler expect to find, and what did it find instead?",
+                "If a name is unknown to the compiler, where should it have learned about it? Check spelling, scope, order in the file and includes.",
+                "Comment code out until it compiles, then bring it back a few lines at a time. The piece that breaks it is the piece to study."
+            ],
+            "read": [
+                {"title": "GCC warning options", "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"}
+            ]
+        },
+        {
+            "id": "linking",
+            "name": "Undefined reference (linker errors)",
+            "match": ["undefined reference", "multiple definition", "ld returned", "linker", "collect2"],
+            "hints": [
+                "This message comes from the linker, not the compiler. Your code was understood, but a piece is missing or there are two of it.",
+                "Which exact name is in the message? Did you write that function, or does it come from a library?",
+                "If it is yours: is the .c file that contains its body part of your gcc command?",
+                "If it is from a library: its man page has a line saying what to link with. A header only declares a function, it does not contain it.",
+                "For 'multiple definition': what ends up in every file that includes your header?"
+            ],
+            "read": [
+                {"title": "man page: gcc", "man": "gcc"},
+                {"title": "man page: pow (see how it says what to link)", "man": "3 pow"}
+            ]
+        },
+        {
+            "id": "segfault",
+            "name": "Segmentation fault and pointers",
+            "match": ["segmentation fault", "segfault", "sigsegv", "core dumped", "null pointer", "pointer"],
+            "hints": [
+                "The program touched memory it may not use. First find out where. Guessing at the why comes later.",
+                "Compile with -g, run it inside gdb, and after the crash type bt. Which line of your own code is nearest the top?",
+                "List every pointer used on that line. For each one: where did it get its value, and can you prove it was set before this line?",
+                "Draw it on paper: a box for each variable, an arrow for each pointer. Step through by hand and move the arrows.",
+                "Compile with -g -fsanitize=address and run again. Read what it says about the address, and when that memory was valid."
+            ],
+            "read": [
+                {"title": "Beej's Guide to C: Pointers", "url": "https://beej.us/guide/bgc/html/split/pointers.html"},
+                {"title": "K&R, chapter 5: Pointers and Arrays (library or your own copy)"},
+                {"title": "man page: gdb", "man": "gdb"}
+            ]
+        },
+        {
+            "id": "memory",
+            "name": "malloc, free and leaks",
+            "match": ["malloc", "calloc", "realloc", "double free", "free()", "invalid pointer", "memory leak", "heap", "valgrind", "use-after-free"],
+            "hints": [
+                "For each allocation, answer in one sentence: who is responsible for freeing this, and when?",
+                "How many bytes did you ask for, and how many do you use? Work it out with real numbers, including the element size.",
+                "What does the function return when it fails? What does your code do then?",
+                "After free, which variables still hold the old address? Does anything use them later?",
+                "Run it under valgrind, or compile with -g -fsanitize=address. Find where the block was allocated, and where things went wrong."
+            ],
+            "read": [
+                {"title": "man page: malloc", "man": "3 malloc"},
+                {"title": "Beej's Guide to C: Manual Memory Allocation", "url": "https://beej.us/guide/bgc/html/split/manual-memory-allocation.html"}
+            ]
+        },
+        {
+            "id": "arrays",
+            "name": "Arrays and off-by-one",
+            "match": ["array", "out of bounds", "index", "stack smashing", "off by one", "buffer overflow"],
+            "hints": [
+                "For an array of N elements, write down the first valid index and the last valid one.",
+                "Trace your loop by hand with N = 3. Write the index at every step, including the check that ends the loop.",
+                "Try N = 0 and N = 1. Does the loop still do the right thing?",
+                "When an array is passed to a function, what does the function actually receive? What does sizeof give you there?",
+                "Compile with -g -fsanitize=address,undefined and run it. Compare the index it reports with the one you expected."
+            ],
+            "read": [
+                {"title": "Beej's Guide to C: Arrays", "url": "https://beej.us/guide/bgc/html/split/arrays.html"}
+            ]
+        },
+        {
+            "id": "strings",
+            "name": "Strings",
+            "match": ["string", "strcpy", "strcmp", "strlen", "strcat", "garbage characters", "char *"],
+            "hints": [
+                "C has no string type. What marks the end of a string in memory, and is it there in yours?",
+                "Count the bytes your text needs, including that end marker. How big is the buffer?",
+                "When you compare two strings with ==, what exactly is being compared?",
+                "Is this an array you own, or a pointer to a string literal? Are you allowed to change it?",
+                "Print each character as a number in a loop. What is really in there?"
+            ],
+            "read": [
+                {"title": "man page: string functions", "man": "3 string"},
+                {"title": "Beej's Guide to C: Strings", "url": "https://beej.us/guide/bgc/html/split/strings.html"}
+            ]
+        },
+        {
+            "id": "input",
+            "name": "Reading input (scanf, fgets)",
+            "match": ["scanf", "fgets", "getchar", "stdin", "skips input", "input"],
+            "hints": [
+                "Print what you read right after reading it, with markers around it, like [%s]. Is it what you typed?",
+                "scanf returns a number. What does it mean, and are you checking it?",
+                "scanf stores values for you. What does it need from you to know where to put them?",
+                "When you press Enter, that is a character too. Who reads it, and what is left waiting for the next read?",
+                "Try reading a whole line first and picking it apart second. Which problems disappear?"
+            ],
+            "read": [
+                {"title": "man page: scanf", "man": "3 scanf"},
+                {"title": "man page: fgets", "man": "3 fgets"}
+            ]
+        },
+        {
+            "id": "numbers",
+            "name": "Numbers come out wrong",
+            "match": ["division", "overflow", "float", "double", "rounding", "negative number", "integer"],
+            "hints": [
+                "Write down the type of every value in the expression, not just the result.",
+                "Split the expression into steps, one variable each, and print them all. Which step is the first wrong one?",
+                "What does C do when both sides of a division are integers? When does the conversion to double happen?",
+                "What is the largest value this type can hold? Check limits.h. Could you be passing it?",
+                "Does each printf format match the type you pass? Compile with -Wall -Wextra and read every warning."
+            ],
+            "read": [
+                {"title": "man page: printf", "man": "3 printf"},
+                {"title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic", "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html"}
+            ]
+        },
+        {
+            "id": "functions",
+            "name": "Functions and recursion",
+            "match": ["recursion", "recursive", "return value", "parameter", "stack overflow", "function"],
+            "hints": [
+                "Describe the function in one sentence: what goes in, what comes out. If you need 'and', it may be two functions.",
+                "C passes copies. If the function changes a parameter, what does the caller see?",
+                "Does every path through the function return something?",
+                "For recursion: what is the smallest input, with an answer you know at once? Does your code stop there?",
+                "Trace the calls on paper for input 3, one indented line per call. Does each call get closer to the smallest case?"
+            ],
+            "read": [
+                {"title": "Beej's Guide to C: Functions", "url": "https://beej.us/guide/bgc/html/split/functions.html"}
+            ]
+        },
+        {
+            "id": "wrong-output",
+            "name": "It runs, but the result is wrong",
+            "match": ["wrong output", "wrong answer", "wrong result", "infinite loop", "never ends", "nothing happens", "incorrect"],
+            "hints": [
+                "Find the smallest input that still gives a wrong result. Work out the right answer for it by hand.",
+                "Explain the program out loud, line by line, to someone or something. Say what each line does, not what you meant it to do.",
+                "Print the key variables halfway through. Right or wrong there? Now you know which half to search. Repeat.",
+                "For each condition, write down when it is true. Check = against ==, and < against <=.",
+                "Compile with -Wall -Wextra. Is a variable used before it has a value?"
+            ],
+            "read": [
+                {"title": "How to Debug Small Programs", "url": "https://ericlippert.com/2014/03/05/how-to-debug-small-programs/"}
+            ]
+        },
+        {
+            "id": "getting-started",
+            "name": "I don't know where to start",
+            "match": ["where to start", "no idea", "don't understand", "how do i", "assignment"],
+            "hints": [
+                "Rewrite the task in your own words, without looking at it. The part you can't rewrite is the part to ask about.",
+                "Write one example: this input gives this output. Solve it by hand.",
+                "Write down the steps you just did by hand, in plain language. That is your first draft of the algorithm.",
+                "Make the smallest program that does only the first step. Compile it and run it before adding anything.",
+                "Which step could you not write yet? Come back here with just that step."
+            ],
+            "read": [
+                {"title": "Beej's Guide to C", "url": "https://beej.us/guide/bgc/html/split/"},
+                {"title": "K&R, chapter 1: A Tutorial Introduction (library or your own copy)"}
+            ]
+        }
+    ]
+}
