@@ -1,0 +1,13 @@
+# Periphery Focus — hosted model APIs and their consoles.
+# Without these, a five-line script is a chatbot. ML libraries, datasets
+# and docs (PyPI, PyTorch, Hugging Face) stay reachable: building models
+# is learning, calling someone else's is not.
+
+api.openai.com
+platform.openai.com
+api.anthropic.com
+console.anthropic.com
+platform.claude.com
+generativelanguage.googleapis.com
+api.x.ai
+openrouter.ai
