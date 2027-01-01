@@ -1,0 +1,97 @@
+# Packages in the Periphery base system. One per line; '#' starts a comment.
+# A trailing '-' keeps a package out even if something recommends it.
+
+# --- kernel, boot and live session ---
+linux-generic
+linux-firmware
+casper
+initramfs-tools
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+grub-pc-bin
+grub2-common
+efibootmgr
+os-prober
+mtools
+xorriso
+plymouth
+plymouth-label
+plymouth-theme-spinner
+cryptsetup-initramfs
+btrfs-progs
+ntfs-3g
+dosfstools
+intel-microcode
+amd64-microcode
+
+# --- desktop ---
+ubuntu-desktop-minimal
+gnome-shell-extension-user-theme
+gnome-software
+gnome-software-plugin-snap
+ptyxis
+nautilus
+loupe
+papers
+showtime
+gnome-text-editor
+gnome-calculator
+gnome-calendar
+gnome-clocks
+gnome-system-monitor
+file-roller
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk4
+fonts-jetbrains-mono
+fonts-ubuntu
+fonts-noto-color-emoji
+yaru-theme-icon
+yaru-theme-gtk
+yaru-theme-gnome-shell
+fastfetch
+libglib2.0-bin
+spice-vdagent
+
+# --- Periphery's own apps ---
+python3-gi
+gir1.2-adw-1
+gir1.2-gtk-4.0
+gir1.2-vte-3.91
+man-db
+manpages
+manpages-dev
+python3-doc
+cppreference-doc-en-html
+
+# --- every student needs these ---
+git
+curl
+build-essential
+gdb
+python3-venv
+snapd
+ca-certificates
+
+# --- installer (removed from the disk after installing) ---
+calamares
+calamares-settings-ubuntu-common
+qml6-module-qtquick
+qt6-wayland
+qt6-svg-plugins
+
+# --- kept out ---
+# Firefox comes from Mozilla as a normal package, not Ubuntu's snap wrapper.
+# dracut: casper's live boot needs initramfs-tools.
+# The rest phones home or belongs to servers.
+dracut-
+cloud-init-
+ubuntu-insights-
+ubuntu-report-
+whoopsie-
+apport-gtk-
+gnome-initial-setup-
+kdump-tools-
+ubuntu-advantage-desktop-daemon-
