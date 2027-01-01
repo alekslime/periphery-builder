@@ -20,8 +20,8 @@ monospace-font-name='JetBrains Mono 11'
 button-layout=':minimize,close'
 
 [org.gnome.shell:ubuntu]
-enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com']
-favorite-apps=['firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.TextEditor.desktop', 'periphery-stuck.desktop', 'org.gnome.Papers.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Settings.desktop']
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'blur-my-shell@aunetx', 'burn-my-windows@schneegans.github.com', 'periphery@periphery-os']
+favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.TextEditor.desktop', 'periphery-stuck.desktop', 'periphery-library.desktop', 'org.gnome.Papers.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Settings.desktop']
 
 [org.gnome.shell.extensions.user-theme]
 name='Periphery'
@@ -53,3 +53,43 @@ default-rows=28
 
 [org.gnome.Ptyxis.Profile]
 palette='periphery'
+
+# --- Blur my Shell: frosted green glass for menus, dock, overview and dialogs.
+# The top bar keeps its floating pills, so the bar itself is not blurred.
+[org.gnome.shell.extensions.blur-my-shell]
+# The first three are ours; the rest are the extension's own presets, which it expects to find.
+pipelines={'pipeline_default': {'name': <'Periphery'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_blur'>, 'params': <{'unscaled_radius': <48>, 'brightness': <0.75>}>}>, <{'type': <'color'>, 'id': <'effect_periphery_tint'>, 'params': <{'color': <(0.078, 0.125, 0.106, 0.74)>}>}>]>}, 'pipeline_overview': {'name': <'Periphery overview'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_over_blur'>, 'params': <{'unscaled_radius': <60>, 'brightness': <0.55000000000000004>}>}>, <{'type': <'color'>, 'id': <'effect_periphery_over_tint'>, 'params': <{'color': <(0.078, 0.125, 0.106, 0.38)>}>}>]>}, 'pipeline_backdrop': {'name': <'Periphery backdrop'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_back_blur'>, 'params': <{'unscaled_radius': <12>, 'brightness': <0.69999999999999996>}>}>]>}, 'pipeline_default_light': {'name': <'Default (Light mode)'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_default_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <1>}>}>, <{'type': <'color'>, 'id': <'effect_default_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.5)>, 'blend_mode': <0>}>}>]>}, 'pipeline_dock': {'name': <'Dock'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_dock_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_dock_color'>, 'params': <{'color': <(0.12, 0.12, 0.13, 0.5)>}>}>]>}, 'pipeline_dock_light': {'name': <'Dock (Light mode)'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_dock_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <1>}>}>, <{'type': <'color'>, 'id': <'effect_dock_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.65000000000000002)>}>}>]>}, 'pipeline_liquid_glass': {'name': <'Liquid Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_liquid_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'refraction'>, 'id': <'effect_liquid_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_liquid_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_vapor_glass': {'name': <'Vapor Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_vapor_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'wave'>, 'id': <'effect_vapor_glass_wave'>}>, <{'type': <'refraction'>, 'id': <'effect_vapor_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_vapor_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_classic_light_background': {'name': <'Classic Light Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.25)>, 'blend_mode': <17>}>}>]>}, 'pipeline_classic_dark_background': {'name': <'Classic Dark Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_dark_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_dark_color'>, 'params': <{'color': <(0.40000000000000002, 0.40000000000000002, 0.40000000000000002, 0.34999999999999998)>, 'blend_mode': <17>}>}>]>}}
+
+[org.gnome.shell.extensions.blur-my-shell.panel]
+blur=false
+
+[org.gnome.shell.extensions.blur-my-shell.overview]
+pipeline='pipeline_overview'
+pipeline-auto-mode=false
+
+[org.gnome.shell.extensions.blur-my-shell.appfolder]
+pipeline-auto-mode=false
+
+[org.gnome.shell.extensions.blur-my-shell.dash-to-dock]
+pipeline='pipeline_default'
+pipeline-auto-mode=false
+static-blur=false
+
+[org.gnome.shell.extensions.blur-my-shell.screenshot]
+pipeline='pipeline_overview'
+pipeline-auto-mode=false
+
+[org.gnome.shell.extensions.blur-my-shell.lockscreen]
+pipeline='pipeline_overview'
+pipeline-auto-mode=false
+
+[org.gnome.shell.extensions.blur-my-shell.popup]
+pipeline='pipeline_default'
+pipeline-auto-mode=false
+
+# --- Burn My Windows: the Focus effect itself is set in
+# /etc/skel/.config/burn-my-windows/profiles/periphery.conf
+[org.gnome.shell.extensions.burn-my-windows]
+show-support-dialog=false
+last-extension-version=49
+last-prefs-version=49

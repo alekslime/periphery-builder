@@ -31,15 +31,15 @@ stage { color: #EEEADD; }
 .calendar .calendar-day:hover, .calendar .calendar-day:focus { background-color: #2C4238 !important; }
 .calendar .calendar-month-header .pager-button, .calendar .calendar-month-header .calendar-month-label { background-color: #24362E; color: #EEEADD; }
 .message-list .button, .message .message-header .message-close-button { background-color: #2C4238; color: #EEEADD; }
-.calendar .calendar-day.calendar-today { background-color: #C8B08A !important; color: #14201B !important; }
-.calendar .calendar-day.calendar-today:hover { background-color: #D6C29F !important; }
+#calendarArea .calendar .calendar-day.calendar-today, .calendar .calendar-day.calendar-today { background-color: #C8B08A !important; color: #14201B !important; }
+#calendarArea .calendar .calendar-day.calendar-today:hover, .calendar .calendar-day.calendar-today:hover { background-color: #D6C29F !important; }
 .notification-banner, .osd-window { background-color: #14201B; border: 1px solid #2C4238; color: #EEEADD; }
 
 /* Dock: floating rounded tray (also covers the dash in the overview) */
 #dash .dash-background, #dashtodockContainer.bottom #dash .dash-background, #dashtodockContainer.dashtodock #dash .dash-background {
   background-color: rgba(20,32,27,0.90); border: 1px solid #2C4238; border-radius: 24px; }
 #dashtodockContainer.bottom #dash { margin-bottom: 10px; }
-#dash .show-apps-icon, #dashtodockContainer .show-apps-icon { color: #4A7A68; warning-color: #F1EEE4; }
+#dash .show-apps-icon, #dashtodockContainer .show-apps-icon, #dashtodockContainer #dash .show-apps .show-apps-icon, #dash .show-apps .overview-icon .show-apps-icon { color: #4A7A68 !important; warning-color: #F1EEE4 !important; }
 .dash-label { background-color: #14201B; color: #EEEADD; border: 1px solid #2C4238; }
 .overview-tile:hover .overview-icon, .overview-tile:focus .overview-icon { background-color: rgba(200,176,138,0.18); }
 
