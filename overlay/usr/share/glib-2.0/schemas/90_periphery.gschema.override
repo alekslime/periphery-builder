@@ -1,8 +1,55 @@
-[org.gnome.desktop.background]
+# ":ubuntu" matters: Ubuntu sets its own defaults for that session, and those
+# win over plain sections.
+[org.gnome.desktop.background:ubuntu]
 picture-uri='file:///usr/share/backgrounds/periphery/desert-day.xml'
 picture-uri-dark='file:///usr/share/backgrounds/periphery/desert-day.xml'
 picture-options='zoom'
-primary-color='#17231F'
+primary-color='#14201B'
 
-[org.gnome.desktop.interface]
+[org.gnome.desktop.screensaver:ubuntu]
+picture-uri='file:///usr/share/backgrounds/periphery/eclipse.jpg'
+
+[org.gnome.desktop.interface:ubuntu]
 color-scheme='prefer-dark'
+accent-color='yellow'
+gtk-theme='Yaru-dark'
+icon-theme='Periphery'
+monospace-font-name='JetBrains Mono 11'
+
+[org.gnome.desktop.wm.preferences:ubuntu]
+button-layout=':minimize,close'
+
+[org.gnome.shell:ubuntu]
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com']
+favorite-apps=['firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.TextEditor.desktop', 'periphery-stuck.desktop', 'org.gnome.Papers.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Settings.desktop']
+
+[org.gnome.shell.extensions.user-theme]
+name='Periphery'
+
+[org.gnome.shell.extensions.ding:ubuntu]
+show-home=false
+
+[org.gnome.shell.extensions.dash-to-dock:ubuntu]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=false
+intellihide=true
+intellihide-mode='FOCUS_APPLICATION_WINDOWS'
+dash-max-icon-size=52
+show-trash=false
+show-mounts=false
+show-apps-at-top=false
+custom-theme-shrink=false
+apply-custom-theme=false
+transparency-mode='DEFAULT'
+running-indicator-style='DOTS'
+custom-theme-customize-running-dots=true
+custom-theme-running-dots-color='#D6A85D'
+custom-theme-running-dots-border-color='#D6A85D'
+
+[org.gnome.Ptyxis]
+default-columns=96
+default-rows=28
+
+[org.gnome.Ptyxis.Profile]
+palette='periphery'
