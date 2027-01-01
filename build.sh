@@ -1,66 +1,71 @@
 #!/usr/bin/env bash
+# Packs a new staging folder (holding only casper/{vmlinuz,initrd,filesystem.squashfs})
+# into an ISO that starts from a DVD or a USB stick, on BIOS and on UEFI with Secure Boot.
+# Usage: sudo ROOTFS=... ISO_STAGING=... OUTPUT_ISO=... ./build.sh
 set -euo pipefail
-# Periphery OS — ISO build script
-# Automates the validated manual process from README.md.
-# Always builds fresh: staging is wiped and repopulated from the rootfs
-# on every run, and the ISO is produced in a single grub-mkrescue pass.
-ROOTFS="${ROOTFS:-/home/aleks/periphery/build/rootfs}"
-ISO_STAGING="${ISO_STAGING:-/home/aleks/periphery/build/iso}"
-OUTPUT_ISO="${OUTPUT_ISO:-/home/aleks/periphery/build/periphery-os.iso}"
+ROOTFS="${ROOTFS:?}" ISO_STAGING="${ISO_STAGING:?}" OUTPUT_ISO="${OUTPUT_ISO:?}"
 VOLID="${VOLID:-PERIPHERYOS}"
-echo "==> Checking rootfs has required GRUB packages"
-for pkg in grub-efi-amd64-bin grub-pc-bin xorriso; do
-    if ! grep -q "^Package: ${pkg}$" "$ROOTFS/var/lib/dpkg/status"; then
-        echo "ERROR: $pkg not installed in rootfs. Run inside nspawn:" >&2
-        echo "  apt install -y grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub-pc-bin grub-common xorriso mtools" >&2
-        exit 1
-    fi
-done
-echo "==> Checking casper payload exists"
+GRUB="$ROOTFS/usr/lib/grub"
+WORK="$ISO_STAGING.work"
 for f in vmlinuz initrd filesystem.squashfs; do
-    if [ ! -f "$ISO_STAGING/casper/$f" ]; then
-        echo "ERROR: missing $ISO_STAGING/casper/$f" >&2
-        echo "Run casper/squashfs build steps first." >&2
-        exit 1
-    fi
+    [ -s "$ISO_STAGING/casper/$f" ] || { echo "ERROR: missing $ISO_STAGING/casper/$f" >&2; exit 1; }
 done
-echo "==> Wiping stale GRUB staging (never patch an old tree)"
-rm -rf "$ISO_STAGING/boot/grub" "$ISO_STAGING/EFI" "$ISO_STAGING/efi.img"
-mkdir -p "$ISO_STAGING/boot/grub"
-echo "==> Copying fresh GRUB module trees from rootfs"
-cp -r "$ROOTFS/usr/lib/grub/x86_64-efi" "$ISO_STAGING/boot/grub/"
-cp -r "$ROOTFS/usr/lib/grub/i386-pc" "$ISO_STAGING/boot/grub/"
-# GRUB backdrop (optional: GRUB falls back to the solid-color menu if missing)
-if [ -f "$ROOTFS/usr/share/backgrounds/periphery/periphery-grub.jpg" ]; then
-    cp "$ROOTFS/usr/share/backgrounds/periphery/periphery-grub.jpg" "$ISO_STAGING/boot/grub/"
+# This script deletes nothing, so it refuses a folder that was used before.
+if [ -e "$ISO_STAGING/boot" ] || [ -e "$WORK" ]; then
+    echo "ERROR: $ISO_STAGING was already used. Start with a new folder." >&2
+    exit 1
 fi
-echo "==> Writing grub.cfg (Periphery branding: dark green bg, gold highlight)"
-cat > "$ISO_STAGING/boot/grub/grub.cfg" << 'GRUBCFG'
+
+echo "==> Start menu"
+mkdir -p "$WORK" "$ISO_STAGING"/{boot/grub/themes,EFI/boot,.disk}
+cp -r "$GRUB/x86_64-efi" "$GRUB/i386-pc" "$ISO_STAGING/boot/grub/"
+cp -r "$ROOTFS/usr/share/grub/themes/periphery" "$ISO_STAGING/boot/grub/themes/"
+echo "Periphery OS - $(date +%Y%m%d)" > "$ISO_STAGING/.disk/info"
+cat > "$ISO_STAGING/boot/grub/grub.cfg" <<'CFG'
 set default=0
-set timeout=5
+set timeout=8
+set theme_dir=/boot/grub/themes/periphery
+loadfont $theme_dir/ubuntu-16.pf2
+loadfont $theme_dir/ubuntu-18.pf2
+set gfxmode=auto
 insmod all_video
 insmod gfxterm
-insmod jpeg
+insmod png
 terminal_output gfxterm
+set theme=$theme_dir/theme.txt
+export theme
 
-# Periphery OS palette: #17231F background, #D6A85D gold highlight, #F1EEE4 text
-background_color 23,35,31
-background_image /boot/grub/periphery-grub.jpg
-set color_normal=white/black
-set menu_color_normal=white/black
-set menu_color_highlight=black/yellow
-
-menuentry "Periphery OS (live)" {
+menuentry "Try or Install Periphery" {
+    set gfxpayload=keep
     linux /casper/vmlinuz boot=casper quiet splash ---
     initrd /casper/initrd
 }
-menuentry "Periphery OS (live, safe graphics)" {
+menuentry "Try or Install Periphery (safe graphics)" {
+    set gfxpayload=keep
     linux /casper/vmlinuz boot=casper nomodeset quiet splash ---
     initrd /casper/initrd
 }
-GRUBCFG
-echo "==> Building ISO in a single grub-mkrescue pass"
-grub-mkrescue -o "$OUTPUT_ISO" "$ISO_STAGING" -- -volid "$VOLID"
-echo "==> Verifying output"
-xorriso -indev "$OUTPUT_ISO" -ls /boot/grub/x86_64-efi/normal.mod
-echo "==> Done: $OUTPUT_ISO"
+CFG
+
+echo "==> Boot images"
+# Ubuntu's signed shim and GRUB, so Secure Boot can stay on.
+cp -L "$ROOTFS/usr/lib/shim/shimx64.efi.signed.latest" "$ISO_STAGING/EFI/boot/bootx64.efi"
+cp "$ROOTFS/usr/lib/shim/mmx64.efi" "$ISO_STAGING/EFI/boot/mmx64.efi"
+cp "$GRUB/x86_64-efi-signed/gcdx64.efi.signed" "$ISO_STAGING/EFI/boot/grubx64.efi"
+mformat -C -i "$WORK/efi.img" -T 20480 -h 2 -s 32 -v EFI ::
+mcopy -s -i "$WORK/efi.img" "$ISO_STAGING/EFI" ::
+grub-mkimage -d "$GRUB/i386-pc" -O i386-pc -p /boot/grub -o "$WORK/core.img" \
+    biosdisk iso9660 part_msdos part_gpt normal search
+cat "$GRUB/i386-pc/cdboot.img" "$WORK/core.img" > "$ISO_STAGING/boot/grub/i386-pc/eltorito.img"
+
+(cd "$ISO_STAGING" && find . -type f ! -name md5sum.txt ! -name eltorito.img -print0 \
+    | xargs -0 -n50 md5sum > "$WORK/md5sum.txt" && cp "$WORK/md5sum.txt" md5sum.txt)
+
+echo "==> ISO"
+xorriso -as mkisofs -quiet -r -V "$VOLID" -J -joliet-long -iso-level 3 -o "$OUTPUT_ISO" \
+    --grub2-mbr "$GRUB/i386-pc/boot_hybrid.img" --protective-msdos-label -partition_offset 16 --mbr-force-bootable \
+    -append_partition 2 0xef "$WORK/efi.img" -appended_part_as_gpt \
+    -c /boot/boot.cat -b /boot/grub/i386-pc/eltorito.img \
+    -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info \
+    -eltorito-alt-boot -e '--interval:appended_partition_2:::' -no-emul-boot "$ISO_STAGING"
+ls -lh "$OUTPUT_ISO"
