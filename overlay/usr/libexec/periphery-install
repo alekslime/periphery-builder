@@ -1,0 +1,112 @@
+#!/usr/bin/python3 -I
+"""Installs student tools for Periphery Welcome. Runs as root through pkexec.
+
+Usage: periphery-install TOOL_ID...
+
+It only accepts ids from tools.json, which only root can change, so the
+password the student gives can't be used to install anything else. Prints one
+JSON object per line:
+  {"tool": "git", "state": "installing", "percent": 40}
+  {"tool": "git", "state": "done"} or {"state": "failed", "why": "..."}
+  {"log": "raw output"}
+"""
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+
+TOOLS = "/usr/share/periphery-welcome/tools.json"
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin", "HOME": "/root", "LC_ALL": "C.UTF-8",
+       "DEBIAN_FRONTEND": "noninteractive", "NEEDRESTART_MODE": "a"}
+# Wait if Ubuntu's own updater is busy instead of failing at once.
+APT = ["apt-get", "-y", "-q", "-o", "DPkg::Lock::Timeout=600", "-o", "APT::Status-Fd=1",
+       "-o", "Dpkg::Options::=--force-confold"]
+
+
+def say(**message):
+    print(json.dumps(message), flush=True)
+
+
+def run(command, on_percent=None, stdin=None):
+    """Runs a command, streams its output, and returns (worked, last useful line)."""
+    process = subprocess.Popen(command, env=ENV, text=True, errors="replace", bufsize=1,
+                               stdin=subprocess.PIPE if stdin else subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if stdin:
+        process.stdin.write(stdin)
+        process.stdin.close()
+    last = ""
+    for line in process.stdout:
+        line = line.rstrip()
+        # apt reports downloads and then unpacking, each from 0 to 100.
+        status = re.match(r"(dlstatus|pmstatus):[^:]*:([\d.]+):", line)
+        if status:
+            if on_percent:
+                half = float(status[2]) / 2
+                on_percent(int(half if status[1] == "dlstatus" else 50 + half))
+        elif line:
+            say(log=line)
+            last = line if line.startswith(("E:", "error:")) or not last.startswith(("E:", "error:")) else last
+    return process.wait() == 0, last
+
+
+def install(name, tool, user):
+    shown = -1
+
+    def percent(value):
+        nonlocal shown
+        if value > shown:
+            shown = value
+            say(tool=name, state="installing", percent=value)
+
+    percent(0)
+    if "debconf" in tool:
+        run(["debconf-set-selections"], stdin="\n".join(tool["debconf"]) + "\n")
+    worked, why = True, ""
+    if "apt" in tool:
+        worked, why = run([*APT, "install", *tool["apt"]], percent)
+    if worked and "snap" in tool:
+        if subprocess.run(["snap", "list", tool["snap"]], env=ENV, capture_output=True).returncode != 0:
+            command = ["snap", "install", tool["snap"]]
+            if "channel" in tool:
+                command.append(f"--channel={tool['channel']}")
+            if tool.get("classic"):
+                command.append("--classic")
+            worked, why = run(command)
+    if worked and user:
+        for group in tool.get("groups", []):
+            run(["usermod", "-aG", group, user])
+    if worked:
+        say(tool=name, state="done")
+    else:
+        say(tool=name, state="failed", why=why)
+    return worked
+
+
+def main():
+    with open(TOOLS, encoding="utf-8") as f:
+        tools = json.load(f)["tools"]
+    wanted = list(dict.fromkeys(sys.argv[1:]))
+    unknown = [w for w in wanted if w not in tools]
+    if unknown or not wanted:
+        sys.exit(f"unknown tool: {' '.join(unknown)}" if unknown else __doc__)
+    if os.geteuid() != 0:
+        sys.exit("run through pkexec")
+    uid = int(os.environ.get("PKEXEC_UID", 0))
+    user = pwd.getpwuid(uid).pw_name if uid else None
+
+    if any("apt" in tools[w] for w in wanted):
+        # Finish anything an interrupted install left behind, then refresh the lists.
+        run(["dpkg", "--configure", "-a"])
+        run([*APT, "update"])
+    if any("snap" in tools[w] for w in wanted):
+        run(["snap", "wait", "system", "seed.loaded"])
+    # A list, not a generator: one failure must not stop the rest.
+    results = [install(w, tools[w], user) for w in wanted if "url" not in tools[w]]
+    sys.exit(0 if all(results) else 1)
+
+
+if __name__ == "__main__":
+    main()
