@@ -1,72 +1,69 @@
-// Periphery OS Plymouth boot theme
-// Background photo, scaled to cover the screen, with a translucent panel
-// holding the wordmark + a boot-progress bar centered near the bottom third.
+// Periphery boot splash: the logo, with its dot slowly travelling around.
 
-Window.SetBackgroundTopColor(0.157, 0.267, 0.227);
-Window.SetBackgroundBottomColor(0.157, 0.267, 0.227);
+Window.SetBackgroundTopColor(0.078, 0.125, 0.106);
+Window.SetBackgroundBottomColor(0.055, 0.090, 0.075);
 
-// ---- background (cover-fit) ----
-background.image = Image("background.png");
-screen_w = Window.GetWidth();
-screen_h = Window.GetHeight();
-screen_ratio = screen_w / screen_h;
-bg_ratio = background.image.GetWidth() / background.image.GetHeight();
+centre_x = Window.GetX() + Window.GetWidth() / 2;
+centre_y = Window.GetY() + Window.GetHeight() * 0.42;
 
-if (bg_ratio > screen_ratio) {
-  bg_resized = background.image.Scale(screen_h * bg_ratio, screen_h);
-} else {
-  bg_resized = background.image.Scale(screen_w, screen_w / bg_ratio);
+fun place(image, x, y, z) {
+  local.sprite = Sprite(image);
+  local.sprite.SetPosition(x - image.GetWidth() / 2, y - image.GetHeight() / 2, z);
+  return local.sprite;
 }
-background.sprite = Sprite(bg_resized);
-background.sprite.SetX((screen_w - bg_resized.GetWidth()) / 2);
-background.sprite.SetY((screen_h - bg_resized.GetHeight()) / 2);
-background.sprite.SetZ(-10);
 
-// ---- panel (pre-sized to fit logo + progress bar, see periphery.py generator) ----
-panel.image = Image("panel.png");
-panel.x = screen_w / 2 - panel.image.GetWidth() / 2;
-panel.y = screen_h * 0.70;
-panel.sprite = Sprite(panel.image);
-panel.sprite.SetX(panel.x);
-panel.sprite.SetY(panel.y);
-panel.sprite.SetZ(0);
+disc = place(Image("disc.png"), centre_x, centre_y, 1);
+dot.image = Image("dot.png");
+dot.sprite = place(dot.image, centre_x, centre_y, 2);
+word = place(Image("logo.png"), centre_x, centre_y + 118, 1);
 
-// ---- logo/wordmark ----
-logo.image = Image("logo.png");
-logo.x = panel.x + (panel.image.GetWidth() - logo.image.GetWidth()) / 2;
-logo.y = panel.y + 36;
-logo.sprite = Sprite(logo.image);
-logo.sprite.SetX(logo.x);
-logo.sprite.SetY(logo.y);
-logo.sprite.SetZ(1);
+// The dot rests up and to the right, as in the logo, and starts from there.
+distance = 38.8;
+angle = -0.7206;
+time = 0;
 
-// ---- progress bar ----
-progress_box.image = Image("progress_box.png");
-progress_box.x = panel.x + (panel.image.GetWidth() - progress_box.image.GetWidth()) / 2;
-progress_box.y = logo.y + logo.image.GetHeight() + 28;
-progress_box.sprite = Sprite(progress_box.image);
-progress_box.sprite.SetX(progress_box.x);
-progress_box.sprite.SetY(progress_box.y);
-progress_box.sprite.SetZ(1);
-
-progress_bar.original_image = Image("progress_bar.png");
-progress_bar.sprite = Sprite();
-progress_bar.sprite.SetZ(2);
-
-fun progress_callback(duration, progress) {
-  new_width = Math.Int(progress_bar.original_image.GetWidth() * progress);
-  if (new_width < 1) new_width = 1;
-  progress_bar.image = progress_bar.original_image.Scale(new_width, progress_bar.original_image.GetHeight());
-  progress_bar.sprite.SetImage(progress_bar.image);
-  progress_bar.sprite.SetX(progress_box.x + 3);
-  progress_bar.sprite.SetY(progress_box.y + 3);
+fun refresh() {
+  // 50 frames a second; one turn takes about six seconds, easing in from rest.
+  speed = time / 60;
+  if (speed > 1) speed = 1;
+  time++;
+  angle += 0.021 * speed;
+  dot.sprite.SetX(centre_x + Math.Cos(angle) * distance - dot.image.GetWidth() / 2);
+  dot.sprite.SetY(centre_y + Math.Sin(angle) * distance - dot.image.GetHeight() / 2);
 }
-Plymouth.SetBootProgressFunction(progress_callback);
+Plymouth.SetRefreshFunction(refresh);
 
-fun display_message_callback(text) {
-}
-Plymouth.SetMessageFunction(display_message_callback);
+// ---- Password for an encrypted disk ----
+entry_y = centre_y + 230;
+entry.image = Image("entry.png");
+bullet_image = Image("bullet.png");
 
-fun quit_callback() {
+fun show_password(prompt, bullets) {
+  entry.sprite = place(entry.image, centre_x, entry_y, 3);
+  entry.prompt = place(Image.Text("Password to unlock this computer", 0.945, 0.933, 0.894, 1, "Ubuntu 13"),
+                       centre_x, entry_y - 46, 3);
+  entry.bullets = [];
+  shown = bullets;
+  if (shown > 18) shown = 18;
+  for (i = 0; i < shown; i++)
+    entry.bullets[i] = place(bullet_image, centre_x + (i - (shown - 1) / 2) * 15, entry_y, 4);
 }
-Plymouth.SetQuitFunction(quit_callback);
+Plymouth.SetDisplayPasswordFunction(show_password);
+
+fun show_normal() {
+  entry.sprite = NULL;
+  entry.prompt = NULL;
+  entry.bullets = NULL;
+}
+Plymouth.SetDisplayNormalFunction(show_normal);
+
+// ---- Messages, such as a disk check ----
+fun show_message(text) {
+  message = place(Image.Text(text, 0.78, 0.69, 0.54, 1, "Ubuntu 11"),
+                  centre_x, Window.GetY() + Window.GetHeight() * 0.9, 3);
+}
+fun hide_message(text) {
+  message = NULL;
+}
+Plymouth.SetMessageFunction(show_message);
+Plymouth.SetHideMessageFunction(hide_message);
