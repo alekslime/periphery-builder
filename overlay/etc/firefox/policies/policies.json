@@ -1,13 +1,23 @@
 {
     "policies": {
-        "SearchEngines": {
-            "Default": "DuckDuckGo"
-        },
-        "Preferences": {
-            "browser.ml.chat.enabled": {
-                "Value": false,
-                "Status": "locked"
+        "AIControls": {
+            "Default": {
+                "Value": "blocked",
+                "Locked": false
             }
+        },
+        "SearchEngines": {
+            "Add": [
+                {
+                    "Name": "DuckDuckGo (no AI)",
+                    "Description": "DuckDuckGo with AI answers, Duck.ai and AI images off",
+                    "Alias": "@noai",
+                    "Method": "GET",
+                    "URLTemplate": "https://noai.duckduckgo.com/?q={searchTerms}"
+                }
+            ],
+            "Default": "DuckDuckGo (no AI)",
+            "DefaultPrivate": "DuckDuckGo (no AI)"
         }
     }
 }
