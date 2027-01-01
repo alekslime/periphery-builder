@@ -43,6 +43,10 @@ if ! sudo grep -q '^branding: periphery' "$ROOTFS/etc/calamares/settings.conf"; 
 fi
 
 echo
+echo "==> Step 1d/4: Compiling GNOME defaults (wallpaper, dark style)"
+sudo glib-compile-schemas "$ROOTFS/usr/share/glib-2.0/schemas"
+
+echo
 echo "==> Step 2/4: Rebuilding squashfs ($COMP)"
 sudo rm -f "$ISO_STAGING/casper/filesystem.squashfs"
 sudo mksquashfs "$ROOTFS" "$ISO_STAGING/casper/filesystem.squashfs" -comp "$COMP" -noappend

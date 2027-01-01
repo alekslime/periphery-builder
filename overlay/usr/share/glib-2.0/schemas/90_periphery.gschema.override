@@ -1,0 +1,8 @@
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/periphery/desert-day.xml'
+picture-uri-dark='file:///usr/share/backgrounds/periphery/desert-day.xml'
+picture-options='zoom'
+primary-color='#17231F'
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
