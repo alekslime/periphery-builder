@@ -27,7 +27,7 @@ amd64-microcode
 
 # --- desktop ---
 ubuntu-desktop-minimal
-gnome-shell-extension-user-theme
+fonts-adwaita-sans
 gnome-software
 gnome-software-plugin-snap
 ptyxis

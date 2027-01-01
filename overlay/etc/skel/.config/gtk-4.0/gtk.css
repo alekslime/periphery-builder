@@ -1,27 +1,58 @@
-/* Periphery colours for GNOME (libadwaita) apps, used in dark style only. */
+/* Periphery's look for GNOME (libadwaita) apps: plain white or dark grey windows,
+   one green for the things you press, and small round window buttons on the left. */
+:root {
+  --accent-bg-color: #2F7D61;
+  --accent-fg-color: #FFFFFF;
+  --accent-color: #2A7459;
+  --window-bg-color: #FFFFFF;
+  --window-fg-color: #1D1D1F;
+  --view-bg-color: #FFFFFF;
+  --view-fg-color: #1D1D1F;
+  --headerbar-bg-color: #FFFFFF;
+  --headerbar-fg-color: #1D1D1F;
+  --headerbar-backdrop-color: #FAFAFB;
+  --sidebar-bg-color: #F1F1F3;
+  --sidebar-fg-color: #1D1D1F;
+  --sidebar-backdrop-color: #F5F5F7;
+  --secondary-sidebar-bg-color: #F6F6F8;
+  --card-bg-color: #F5F5F7;
+  --card-fg-color: #1D1D1F;
+  --dialog-bg-color: #FAFAFB;
+  --popover-bg-color: #FBFBFC;
+  --window-radius: 13px;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent-bg-color: #C8B08A;
-    --accent-fg-color: #14201B;
-    --accent-color: #D6C29F;
-    --window-bg-color: #1A2822;
-    --window-fg-color: #EEEADD;
-    --view-bg-color: #14201B;
-    --view-fg-color: #EEEADD;
-    --headerbar-bg-color: #1A2822;
-    --headerbar-fg-color: #EEEADD;
-    --headerbar-backdrop-color: #17231E;
-    --sidebar-bg-color: #17231E;
-    --sidebar-fg-color: #EEEADD;
-    --sidebar-backdrop-color: #15201B;
-    --secondary-sidebar-bg-color: #17231E;
-    --card-bg-color: #24362E;
-    --card-fg-color: #EEEADD;
-    --dialog-bg-color: #1F3028;
-    --dialog-fg-color: #EEEADD;
-    --popover-bg-color: #1F3028;
-    --popover-fg-color: #EEEADD;
-    --overview-bg-color: #17231E;
-    --thumbnail-bg-color: #24362E;
+    --accent-bg-color: #368467;
+    --accent-color: #6CC3A1;
+    --window-bg-color: #1E1E20;
+    --window-fg-color: #F5F5F7;
+    --view-bg-color: #1E1E20;
+    --view-fg-color: #F5F5F7;
+    --headerbar-bg-color: #1E1E20;
+    --headerbar-fg-color: #F5F5F7;
+    --headerbar-backdrop-color: #1B1B1D;
+    --sidebar-bg-color: #28282B;
+    --sidebar-fg-color: #F5F5F7;
+    --sidebar-backdrop-color: #242427;
+    --secondary-sidebar-bg-color: #232326;
+    --card-bg-color: #2A2A2D;
+    --card-fg-color: #F5F5F7;
+    --dialog-bg-color: #262629;
+    --popover-bg-color: #2C2C30;
   }
 }
+
+/* Window buttons: three dots. The sign appears when the pointer is near, so colour is never the only clue. */
+windowcontrols > button { min-width: 13px; min-height: 13px; padding: 0; margin: 0 4px; background: none; box-shadow: none; }
+windowcontrols > button > image { min-width: 13px; min-height: 13px; padding: 0; border-radius: 99px; -gtk-icon-size: 9px; color: transparent; box-shadow: none; transition: 160ms; }
+windowcontrols > button.close > image { background: #E0634F; }
+windowcontrols > button.minimize > image { background: #DDAA45; }
+windowcontrols > button.maximize > image { background: #4FA685; }
+windowcontrols:hover > button > image, windowcontrols > button:focus-visible > image { color: rgba(0, 0, 0, 0.62); }
+windowcontrols > button:hover > image { filter: brightness(1.08); }
+windowcontrols > button:active > image { filter: brightness(0.85); }
+windowcontrols > button:backdrop > image { background: alpha(currentColor, 0.22); }
+windowcontrols:backdrop > button > image { background: color-mix(in srgb, var(--window-fg-color) 24%, transparent); }
+windowcontrols.start { margin-left: 5px; }
