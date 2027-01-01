@@ -1,132 +1,989 @@
 {
-    "categories": [
-        {
-            "id": "swe",
-            "name": "Software Engineering",
-            "description": "Core dev tools for building and shipping software.",
-            "tools": [
-                {"id": "git", "name": "Git", "method": "apt", "package": "git", "desc": "Version control"},
-                {"id": "gh", "name": "GitHub CLI", "method": "apt", "package": "gh", "desc": "Manage GitHub from the terminal"},
-                {"id": "vscode", "name": "VS Code", "method": "snap", "package": "code", "classic": true, "desc": "Code editor"},
-                {"id": "docker", "name": "Docker", "method": "apt", "package": "docker.io", "desc": "Containers"},
-                {"id": "postman", "name": "Postman", "method": "snap", "package": "postman", "desc": "API testing"},
-                {"id": "node", "name": "Node.js + npm", "method": "apt", "package": "nodejs npm", "desc": "JavaScript runtime"},
-                {"id": "python", "name": "Python 3 + pip", "method": "apt", "package": "python3 python3-pip", "desc": "Python toolchain"},
-                {"id": "java", "name": "OpenJDK 17", "method": "apt", "package": "openjdk-17-jdk", "desc": "Java toolchain"},
-                {"id": "go", "name": "Go", "method": "apt", "package": "golang-go", "desc": "Go toolchain"}
-            ]
-        },
-        {
-            "id": "ce",
-            "name": "Computer Engineering",
-            "description": "Digital design, embedded systems, and low-level tooling.",
-            "tools": [
-                {"id": "kicad", "name": "KiCad", "method": "apt", "package": "kicad", "desc": "PCB / schematic design"},
-                {"id": "gtkwave", "name": "GTKWave", "method": "apt", "package": "gtkwave", "desc": "Waveform viewer"},
-                {"id": "iverilog", "name": "Icarus Verilog", "method": "apt", "package": "iverilog", "desc": "Verilog simulator"},
-                {"id": "ghdl", "name": "GHDL", "method": "apt", "package": "ghdl", "desc": "VHDL simulator"},
-                {"id": "arduino", "name": "Arduino IDE", "method": "apt", "package": "arduino", "desc": "Microcontroller IDE. This installs the legacy 1.8.x IDE from Ubuntu's repos \u2014 the current 2.x IDE isn't packaged for apt or snap; grab it manually from arduino.cc if you need the newer editor."},
-                {"id": "buildessential", "name": "GCC / GDB / Make / CMake", "method": "apt", "package": "build-essential gdb cmake", "desc": "C/C++ toolchain"},
-                {"id": "qemu", "name": "QEMU", "method": "apt", "package": "qemu-system-x86", "desc": "Machine emulator"}
-            ]
-        },
-        {
-            "id": "datasci",
-            "name": "Data Science / ML",
-            "description": "Notebooks, numerical computing, and ML frameworks.",
-            "tools": [
-                {"id": "python-ds", "name": "Python 3 + pip", "method": "apt", "package": "python3 python3-pip", "desc": "Python toolchain"},
-                {"id": "jupyter", "name": "JupyterLab", "method": "pip", "package": "jupyterlab", "desc": "Notebook environment"},
-                {"id": "pydata", "name": "pandas / numpy / matplotlib / scikit-learn", "method": "pip", "package": "pandas numpy matplotlib scikit-learn", "desc": "Core data science stack"},
-                {"id": "pytorch", "name": "PyTorch (CPU)", "method": "pip", "package": "torch --index-url https://download.pytorch.org/whl/cpu", "desc": "ML framework, CPU build. GPU builds need matching drivers \u2014 install manually if you have an NVIDIA GPU.", "advanced": true},
-                {"id": "r", "name": "R", "method": "apt", "package": "r-base", "desc": "Statistical computing language", "advanced": true}
-            ]
-        },
-        {
-            "id": "cyber",
-            "name": "Cybersecurity",
-            "description": "Network analysis, reverse engineering, and pentesting tools.",
-            "tools": [
-                {"id": "wireshark", "name": "Wireshark", "method": "apt", "package": "wireshark", "desc": "Packet analyzer"},
-                {"id": "nmap", "name": "nmap", "method": "apt", "package": "nmap", "desc": "Network scanner"},
-                {"id": "ghidra", "name": "Ghidra", "method": "manual", "url": "https://ghidra-sre.org/", "desc": "Reverse engineering suite \u2014 not packaged for apt/snap, download from the official site"},
-                {"id": "burpsuite", "name": "Burp Suite Community", "method": "manual", "url": "https://portswigger.net/burp/communitydownload", "desc": "Web app security testing \u2014 no verified official apt/snap package; download the installer directly from PortSwigger"}
-            ]
-        },
-        {
-            "id": "webdev",
-            "name": "Web Development",
-            "description": "Frontend/backend web tooling, split out from general SWE.",
-            "tools": [
-                {"id": "node-web", "name": "Node.js + npm", "method": "apt", "package": "nodejs npm", "desc": "JavaScript runtime"},
-                {"id": "vscode-web", "name": "VS Code", "method": "snap", "package": "code", "classic": true, "desc": "Code editor"},
-                {"id": "chromium", "name": "Chromium", "method": "snap", "package": "chromium", "desc": "Browser \u2014 Ubuntu only ships Chromium as a snap, not via apt, as of this release"},
-                {"id": "docker-web", "name": "Docker", "method": "apt", "package": "docker.io", "desc": "Containers, for local dev environments"},
-                {"id": "git-web", "name": "Git", "method": "apt", "package": "git", "desc": "Version control"}
-            ]
-        },
-        {
-            "id": "gamedev",
-            "name": "Game Development",
-            "description": "Engines and tools for 2D/3D game development.",
-            "tools": [
-                {"id": "blender", "name": "Blender", "method": "snap", "package": "blender", "classic": true, "desc": "3D modeling, animation, and rendering suite"},
-                {"id": "godot", "name": "Godot Engine", "method": "manual", "url": "https://godotengine.org/download", "desc": "2D/3D game engine \u2014 the community snap landscape is fragmented across several unofficial packages for the current 4.x version, so download the official build directly instead"},
-                {"id": "buildessential-game", "name": "GCC / Make / CMake", "method": "apt", "package": "build-essential cmake", "desc": "C/C++ toolchain, for engines written in C/C++"}
-            ]
-        },
-        {
-            "id": "devops",
-            "name": "DevOps / Cloud",
-            "description": "Infrastructure, containers, and cloud tooling.",
-            "tools": [
-                {"id": "docker-devops", "name": "Docker", "method": "apt", "package": "docker.io", "desc": "Containers"},
-                {"id": "kubectl", "name": "kubectl", "method": "snap", "package": "kubectl", "classic": true, "desc": "Kubernetes command-line client"},
-                {"id": "terraform", "name": "Terraform", "method": "snap", "package": "terraform", "classic": true, "desc": "Infrastructure as code \u2014 this snap is community-maintained (Snapcrafters), not published directly by HashiCorp, but is the standard way to get it via snap"},
-                {"id": "awscli", "name": "AWS CLI", "method": "manual", "url": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html", "desc": "AWS's own v2 installer is a downloaded script, not an apt/snap/pip package \u2014 the pip package installs the deprecated v1. Follow AWS's official install guide."}
-            ]
-        },
-        {
-            "id": "mobile",
-            "name": "Mobile Development",
-            "description": "Android and cross-platform mobile app tooling.",
-            "tools": [
-                {"id": "flutter", "name": "Flutter", "method": "snap", "package": "flutter", "classic": true, "desc": "Google's cross-platform UI toolkit, officially published"},
-                {"id": "android-studio", "name": "Android Studio", "method": "snap", "package": "android-studio", "classic": true, "desc": "Android IDE \u2014 community-maintained snap, but it's the standard install path recommended in Ubuntu's own Flutter setup guide"},
-                {"id": "java-mobile", "name": "OpenJDK 17", "method": "apt", "package": "openjdk-17-jdk", "desc": "Required for Android tooling"}
-            ]
-        },
-        {
-            "id": "networking",
-            "name": "Networking",
-            "description": "Network fundamentals and diagnostics \u2014 distinct from Cybersecurity's offensive/analysis tools.",
-            "tools": [
-                {"id": "wireshark-net", "name": "Wireshark", "method": "apt", "package": "wireshark", "desc": "Packet analyzer"},
-                {"id": "nettools", "name": "net-tools", "method": "apt", "package": "net-tools", "desc": "Classic networking utilities (ifconfig, netstat, etc.)"},
-                {"id": "iperf3", "name": "iperf3", "method": "apt", "package": "iperf3", "desc": "Network bandwidth testing"},
-                {"id": "gns3", "name": "GNS3", "method": "manual", "url": "https://www.gns3.com/software/download", "desc": "Network topology simulator \u2014 setup involves a companion GNS3 VM and isn't a simple single-package install; follow GNS3's own setup guide"}
-            ]
-        },
-        {
-            "id": "ee",
-            "name": "Electrical Engineering",
-            "description": "Circuit design and simulation tools.",
-            "tools": [
-                {"id": "kicad-ee", "name": "KiCad", "method": "apt", "package": "kicad", "desc": "PCB / schematic design"},
-                {"id": "ngspice", "name": "ngspice", "method": "apt", "package": "ngspice", "desc": "SPICE circuit simulator"},
-                {"id": "octave", "name": "GNU Octave", "method": "apt", "package": "octave", "desc": "Numerical computing, MATLAB-like syntax"},
-                {"id": "gnuplot", "name": "gnuplot", "method": "apt", "package": "gnuplot", "desc": "Plotting utility, common for lab/circuit data"}
-            ]
-        },
-        {
-            "id": "mech",
-            "name": "Mechanical / Robotics Engineering",
-            "description": "CAD, simulation, and robotics tooling.",
-            "tools": [
-                {"id": "freecad", "name": "FreeCAD", "method": "snap", "package": "freecad", "desc": "Parametric 3D CAD \u2014 this release has no apt candidate, snap is the reliable path"},
-                {"id": "openscad", "name": "OpenSCAD", "method": "snap", "package": "openscad", "desc": "Script-based solid 3D CAD"},
-                {"id": "ros", "name": "ROS / ROS2", "method": "manual", "url": "https://www.ros.org/", "desc": "Robot Operating System \u2014 package names and repos are tied tightly to specific Ubuntu releases; follow ROS's official install guide for the version matching this OS", "advanced": true}
-            ]
-        }
-    ]
+ "everyone": [
+  "anki",
+  "zotero",
+  "xournalpp"
+ ],
+ "fields": [
+  {
+   "id": "cs",
+   "name": "Computer Science",
+   "desc": "Programming, algorithms, systems",
+   "icon": "utilities-terminal-symbolic",
+   "tools": [
+    "git",
+    "c",
+    "python",
+    "java",
+    "code",
+    "zeal",
+    "meld"
+   ],
+   "extra": [
+    "rust",
+    "go",
+    "gh",
+    "thonny",
+    "geany",
+    "neovim",
+    "emacs",
+    "sqlite",
+    "docker",
+    "qemu"
+   ]
+  },
+  {
+   "id": "web",
+   "name": "Web Development",
+   "desc": "Pages, servers, databases",
+   "icon": "web-browser-symbolic",
+   "tools": [
+    "git",
+    "node",
+    "code",
+    "chromium",
+    "sqlite",
+    "zeal"
+   ],
+   "extra": [
+    "gh",
+    "postgres",
+    "postman",
+    "docker"
+   ]
+  },
+  {
+   "id": "data",
+   "name": "Data Science",
+   "desc": "Statistics and building models",
+   "icon": "x-office-spreadsheet-symbolic",
+   "tools": [
+    "git",
+    "python",
+    "jupyter",
+    "pydata",
+    "sqlite"
+   ],
+   "extra": [
+    "torch",
+    "r",
+    "spyder",
+    "code",
+    "postgres"
+   ]
+  },
+  {
+   "id": "cyber",
+   "name": "Cybersecurity",
+   "desc": "How systems break and how to defend them",
+   "icon": "security-high-symbolic",
+   "tools": [
+    "git",
+    "python",
+    "wireshark",
+    "nmap",
+    "nettools",
+    "john",
+    "binwalk"
+   ],
+   "extra": [
+    "radare2",
+    "sqlmap",
+    "ghidra",
+    "burp",
+    "c",
+    "qemu"
+   ]
+  },
+  {
+   "id": "ce",
+   "name": "Computer Engineering",
+   "desc": "Digital design and embedded systems",
+   "icon": "computer-symbolic",
+   "tools": [
+    "git",
+    "c",
+    "python",
+    "logisim",
+    "verilog",
+    "arduino"
+   ],
+   "extra": [
+    "ghdl",
+    "arm",
+    "kicad",
+    "qemu",
+    "code"
+   ]
+  },
+  {
+   "id": "ee",
+   "name": "Electrical Engineering",
+   "desc": "Circuits, signals, electronics",
+   "icon": "applications-electronics-symbolic",
+   "tools": [
+    "kicad",
+    "ngspice",
+    "octave",
+    "gnuplot",
+    "arduino"
+   ],
+   "extra": [
+    "logisim",
+    "arm",
+    "python",
+    "pydata"
+   ]
+  },
+  {
+   "id": "mech",
+   "name": "Mechanical and Robotics",
+   "desc": "CAD, control, robots",
+   "icon": "applications-engineering-symbolic",
+   "tools": [
+    "freecad",
+    "librecad",
+    "octave",
+    "arduino",
+    "python"
+   ],
+   "extra": [
+    "openscad",
+    "ros",
+    "blender"
+   ]
+  },
+  {
+   "id": "game",
+   "name": "Game Development",
+   "desc": "Engines, art and sound",
+   "icon": "input-gaming-symbolic",
+   "tools": [
+    "godot",
+    "blender",
+    "krita",
+    "git"
+   ],
+   "extra": [
+    "c",
+    "gimp",
+    "audacity",
+    "inkscape",
+    "code"
+   ]
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud and DevOps",
+   "desc": "Servers, containers, automation",
+   "icon": "network-server-symbolic",
+   "tools": [
+    "git",
+    "docker",
+    "ansible",
+    "nettools",
+    "python"
+   ],
+   "extra": [
+    "kubectl",
+    "terraform",
+    "aws",
+    "go",
+    "qemu"
+   ]
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile Development",
+   "desc": "Apps for phones",
+   "icon": "phone-symbolic",
+   "tools": [
+    "git",
+    "java",
+    "flutter",
+    "code"
+   ],
+   "extra": [
+    "androidstudio",
+    "node"
+   ]
+  },
+  {
+   "id": "net",
+   "name": "Networking",
+   "desc": "How machines talk to each other",
+   "icon": "network-wired-symbolic",
+   "tools": [
+    "wireshark",
+    "nettools",
+    "nmap",
+    "mininet",
+    "python"
+   ],
+   "extra": [
+    "qemu",
+    "c"
+   ]
+  },
+  {
+   "id": "math",
+   "name": "Mathematics",
+   "desc": "Algebra, analysis, geometry",
+   "icon": "accessories-calculator-symbolic",
+   "tools": [
+    "maxima",
+    "kalgebra",
+    "sympy",
+    "latex"
+   ],
+   "extra": [
+    "octave",
+    "geogebra",
+    "r",
+    "gnuplot"
+   ]
+  },
+  {
+   "id": "physics",
+   "name": "Physics and Astronomy",
+   "desc": "Measure, model, observe",
+   "icon": "weather-clear-night-symbolic",
+   "tools": [
+    "octave",
+    "step",
+    "labplot",
+    "stellarium",
+    "python",
+    "pydata"
+   ],
+   "extra": [
+    "gnuplot",
+    "latex",
+    "maxima",
+    "jupyter"
+   ]
+  },
+  {
+   "id": "life",
+   "name": "Chemistry and Biology",
+   "desc": "Molecules, cells, living things",
+   "icon": "applications-science-symbolic",
+   "tools": [
+    "kalzium",
+    "avogadro",
+    "imagej",
+    "labplot"
+   ],
+   "extra": [
+    "pymol",
+    "r",
+    "qgis",
+    "zotero"
+   ]
+  },
+  {
+   "id": "words",
+   "name": "Humanities and Languages",
+   "desc": "Reading, writing, sources",
+   "icon": "accessories-dictionary-symbolic",
+   "tools": [
+    "zotero",
+    "focuswriter",
+    "calibre",
+    "xournalpp"
+   ],
+   "extra": [
+    "parley",
+    "anki",
+    "latex",
+    "qgis"
+   ]
+  },
+  {
+   "id": "social",
+   "name": "Business and Social Science",
+   "desc": "Surveys, money, society",
+   "icon": "x-office-presentation-symbolic",
+   "tools": [
+    "pspp",
+    "gnucash",
+    "zotero"
+   ],
+   "extra": [
+    "r",
+    "qgis",
+    "projects",
+    "python",
+    "pydata"
+   ]
+  },
+  {
+   "id": "design",
+   "name": "Design and Media",
+   "desc": "Images, video, sound, print",
+   "icon": "applications-graphics-symbolic",
+   "tools": [
+    "gimp",
+    "inkscape",
+    "krita",
+    "scribus"
+   ],
+   "extra": [
+    "kdenlive",
+    "audacity",
+    "obs",
+    "blender",
+    "darktable",
+    "musescore"
+   ]
+  }
+ ],
+ "tools": {
+  "git": {
+   "name": "Git",
+   "desc": "Keeps every version of your work",
+   "apt": [
+    "git",
+    "git-gui"
+   ]
+  },
+  "gh": {
+   "name": "GitHub CLI",
+   "desc": "Use GitHub from the terminal",
+   "apt": [
+    "gh"
+   ]
+  },
+  "c": {
+   "name": "C and C++",
+   "desc": "GCC, Clang, GDB, Make, CMake and Valgrind",
+   "apt": [
+    "build-essential",
+    "gdb",
+    "cmake",
+    "ninja-build",
+    "valgrind",
+    "clang",
+    "clang-tools",
+    "cppcheck"
+   ]
+  },
+  "python": {
+   "name": "Python",
+   "desc": "Python with pip, virtual environments and IDLE",
+   "apt": [
+    "python3-full",
+    "python3-pip",
+    "idle"
+   ]
+  },
+  "java": {
+   "name": "Java",
+   "desc": "OpenJDK 21 with Maven",
+   "apt": [
+    "openjdk-21-jdk",
+    "maven"
+   ]
+  },
+  "rust": {
+   "name": "Rust",
+   "desc": "The compiler and Cargo",
+   "apt": [
+    "rustc",
+    "cargo",
+    "rust-doc"
+   ]
+  },
+  "go": {
+   "name": "Go",
+   "desc": "The Go toolchain",
+   "apt": [
+    "golang-go"
+   ]
+  },
+  "node": {
+   "name": "Node.js",
+   "desc": "JavaScript outside the browser, with npm",
+   "apt": [
+    "nodejs",
+    "npm"
+   ]
+  },
+  "code": {
+   "name": "VS Code",
+   "desc": "Code editor. Its AI features are turned off",
+   "snap": "code",
+   "classic": true
+  },
+  "geany": {
+   "name": "Geany",
+   "desc": "A small, fast code editor",
+   "apt": [
+    "geany"
+   ]
+  },
+  "thonny": {
+   "name": "Thonny",
+   "desc": "Python editor for beginners. Shows your program step by step",
+   "apt": [
+    "thonny"
+   ]
+  },
+  "neovim": {
+   "name": "Neovim",
+   "desc": "Keyboard-driven text editor",
+   "apt": [
+    "neovim"
+   ]
+  },
+  "emacs": {
+   "name": "Emacs",
+   "desc": "Text editor you can reshape completely",
+   "apt": [
+    "emacs-pgtk"
+   ]
+  },
+  "meld": {
+   "name": "Meld",
+   "desc": "See the difference between two files",
+   "apt": [
+    "meld"
+   ]
+  },
+  "sqlite": {
+   "name": "SQLite",
+   "desc": "A small database, with a visual browser",
+   "apt": [
+    "sqlite3",
+    "sqlitebrowser"
+   ]
+  },
+  "postgres": {
+   "name": "PostgreSQL",
+   "desc": "A full database server",
+   "apt": [
+    "postgresql"
+   ]
+  },
+  "docker": {
+   "name": "Docker",
+   "desc": "Run software in containers. Use it with sudo",
+   "apt": [
+    "docker.io",
+    "docker-compose-v2"
+   ]
+  },
+  "zeal": {
+   "name": "Zeal",
+   "desc": "Programming documentation you can download and read offline",
+   "apt": [
+    "zeal"
+   ]
+  },
+  "postman": {
+   "name": "Postman",
+   "desc": "Send requests to web APIs",
+   "snap": "postman"
+  },
+  "chromium": {
+   "name": "Chromium",
+   "desc": "A second browser to test your pages in",
+   "snap": "chromium"
+  },
+  "jupyter": {
+   "name": "JupyterLab",
+   "desc": "Notebooks that mix code, text and plots",
+   "apt": [
+    "jupyterlab",
+    "python3-ipykernel"
+   ]
+  },
+  "pydata": {
+   "name": "Python data tools",
+   "desc": "NumPy, pandas, Matplotlib, SciPy and scikit-learn",
+   "apt": [
+    "python3-numpy",
+    "python3-pandas",
+    "python3-matplotlib",
+    "python3-scipy",
+    "python3-sklearn",
+    "python3-seaborn",
+    "python3-statsmodels"
+   ]
+  },
+  "torch": {
+   "name": "PyTorch",
+   "desc": "Build and train your own models, on the processor",
+   "apt": [
+    "python3-torch"
+   ]
+  },
+  "r": {
+   "name": "R",
+   "desc": "The language statisticians use",
+   "apt": [
+    "r-base"
+   ]
+  },
+  "spyder": {
+   "name": "Spyder",
+   "desc": "Python editor made for science",
+   "apt": [
+    "spyder"
+   ]
+  },
+  "wireshark": {
+   "name": "Wireshark",
+   "desc": "See what really travels over your network",
+   "apt": [
+    "wireshark"
+   ],
+   "debconf": [
+    "wireshark-common wireshark-common/install-setuid boolean true"
+   ],
+   "groups": [
+    "wireshark"
+   ]
+  },
+  "nmap": {
+   "name": "Nmap",
+   "desc": "Find the devices and services on a network",
+   "apt": [
+    "nmap"
+   ]
+  },
+  "john": {
+   "name": "John the Ripper and Hashcat",
+   "desc": "Learn why weak passwords fail",
+   "apt": [
+    "john",
+    "hashcat"
+   ]
+  },
+  "radare2": {
+   "name": "radare2",
+   "desc": "Take programs apart in the terminal",
+   "apt": [
+    "radare2"
+   ]
+  },
+  "binwalk": {
+   "name": "Binwalk",
+   "desc": "Look inside firmware files",
+   "apt": [
+    "binwalk"
+   ]
+  },
+  "sqlmap": {
+   "name": "sqlmap",
+   "desc": "Test your own sites for SQL injection",
+   "apt": [
+    "sqlmap"
+   ]
+  },
+  "ghidra": {
+   "name": "Ghidra",
+   "desc": "The NSA's reverse engineering tool. Opens its website",
+   "url": "https://github.com/NationalSecurityAgency/ghidra/releases"
+  },
+  "burp": {
+   "name": "Burp Suite Community",
+   "desc": "Web security testing. Opens its website",
+   "url": "https://portswigger.net/burp/communitydownload"
+  },
+  "kicad": {
+   "name": "KiCad",
+   "desc": "Draw schematics and circuit boards",
+   "apt": [
+    "kicad"
+   ]
+  },
+  "logisim": {
+   "name": "Logisim-evolution",
+   "desc": "Build digital circuits from gates",
+   "snap": "logisim-evolution"
+  },
+  "verilog": {
+   "name": "Verilog tools",
+   "desc": "Icarus Verilog, Verilator, Yosys and GTKWave",
+   "apt": [
+    "iverilog",
+    "verilator",
+    "yosys",
+    "gtkwave"
+   ]
+  },
+  "ghdl": {
+   "name": "GHDL",
+   "desc": "Simulate VHDL designs",
+   "apt": [
+    "ghdl",
+    "gtkwave"
+   ]
+  },
+  "arduino": {
+   "name": "Arduino IDE",
+   "desc": "Program microcontrollers",
+   "snap": "arduino",
+   "channel": "2/stable",
+   "groups": [
+    "dialout"
+   ]
+  },
+  "arm": {
+   "name": "ARM microcontrollers",
+   "desc": "GCC for ARM, OpenOCD and a serial terminal",
+   "apt": [
+    "gcc-arm-none-eabi",
+    "libnewlib-arm-none-eabi",
+    "gdb-multiarch",
+    "openocd",
+    "minicom"
+   ],
+   "groups": [
+    "dialout"
+   ]
+  },
+  "qemu": {
+   "name": "QEMU and Virtual Machine Manager",
+   "desc": "Run other systems inside this one",
+   "apt": [
+    "qemu-system-x86",
+    "virt-manager"
+   ],
+   "groups": [
+    "libvirt"
+   ]
+  },
+  "ngspice": {
+   "name": "ngspice",
+   "desc": "Simulate analog circuits",
+   "apt": [
+    "ngspice"
+   ]
+  },
+  "octave": {
+   "name": "GNU Octave",
+   "desc": "Numerical computing that reads MATLAB files",
+   "apt": [
+    "octave"
+   ]
+  },
+  "gnuplot": {
+   "name": "gnuplot",
+   "desc": "Plot data from the command line",
+   "apt": [
+    "gnuplot-qt"
+   ]
+  },
+  "freecad": {
+   "name": "FreeCAD",
+   "desc": "Design parts in 3D",
+   "snap": "freecad"
+  },
+  "openscad": {
+   "name": "OpenSCAD",
+   "desc": "Design parts by writing code",
+   "apt": [
+    "openscad"
+   ]
+  },
+  "librecad": {
+   "name": "LibreCAD",
+   "desc": "2D technical drawings",
+   "apt": [
+    "librecad"
+   ]
+  },
+  "ros": {
+   "name": "ROS 2",
+   "desc": "Robot Operating System. Opens its install guide",
+   "url": "https://docs.ros.org/en/rolling/Installation.html"
+  },
+  "godot": {
+   "name": "Godot",
+   "desc": "A complete game engine",
+   "snap": "godot-4"
+  },
+  "blender": {
+   "name": "Blender",
+   "desc": "3D modelling, animation and rendering",
+   "apt": [
+    "blender"
+   ]
+  },
+  "krita": {
+   "name": "Krita",
+   "desc": "Digital painting",
+   "apt": [
+    "krita"
+   ]
+  },
+  "gimp": {
+   "name": "GIMP",
+   "desc": "Edit photos and images",
+   "apt": [
+    "gimp"
+   ]
+  },
+  "inkscape": {
+   "name": "Inkscape",
+   "desc": "Vector drawing for diagrams, logos and posters",
+   "apt": [
+    "inkscape"
+   ]
+  },
+  "audacity": {
+   "name": "Audacity",
+   "desc": "Record and edit sound",
+   "apt": [
+    "audacity"
+   ]
+  },
+  "kdenlive": {
+   "name": "Kdenlive",
+   "desc": "Edit video",
+   "apt": [
+    "kdenlive"
+   ]
+  },
+  "obs": {
+   "name": "OBS Studio",
+   "desc": "Record your screen",
+   "apt": [
+    "obs-studio"
+   ]
+  },
+  "scribus": {
+   "name": "Scribus",
+   "desc": "Page layout for posters and magazines",
+   "apt": [
+    "scribus"
+   ]
+  },
+  "darktable": {
+   "name": "darktable",
+   "desc": "Develop raw photos",
+   "apt": [
+    "darktable"
+   ]
+  },
+  "musescore": {
+   "name": "MuseScore",
+   "desc": "Write sheet music",
+   "apt": [
+    "musescore3"
+   ]
+  },
+  "kubectl": {
+   "name": "kubectl",
+   "desc": "Control Kubernetes clusters",
+   "snap": "kubectl",
+   "classic": true
+  },
+  "terraform": {
+   "name": "Terraform",
+   "desc": "Describe servers as code",
+   "snap": "terraform",
+   "classic": true
+  },
+  "ansible": {
+   "name": "Ansible",
+   "desc": "Set up many machines at once",
+   "apt": [
+    "ansible"
+   ]
+  },
+  "aws": {
+   "name": "AWS CLI",
+   "desc": "Control Amazon's cloud",
+   "snap": "aws-cli",
+   "classic": true,
+   "channel": "v2/stable"
+  },
+  "flutter": {
+   "name": "Flutter",
+   "desc": "Build apps for several platforms",
+   "snap": "flutter",
+   "classic": true
+  },
+  "androidstudio": {
+   "name": "Android Studio",
+   "desc": "Build Android apps. A very large download",
+   "snap": "android-studio",
+   "classic": true
+  },
+  "nettools": {
+   "name": "Network tools",
+   "desc": "ping, traceroute, mtr, iperf3, tcpdump and netcat",
+   "apt": [
+    "iputils-ping",
+    "net-tools",
+    "traceroute",
+    "mtr-tiny",
+    "iperf3",
+    "tcpdump",
+    "netcat-openbsd"
+   ]
+  },
+  "mininet": {
+   "name": "Mininet",
+   "desc": "A whole network inside your laptop",
+   "apt": [
+    "mininet"
+   ]
+  },
+  "maxima": {
+   "name": "wxMaxima",
+   "desc": "Algebra and calculus, step by step",
+   "apt": [
+    "wxmaxima"
+   ]
+  },
+  "sympy": {
+   "name": "SymPy",
+   "desc": "Symbolic maths in Python",
+   "apt": [
+    "python3-sympy",
+    "python3-matplotlib",
+    "ipython3"
+   ]
+  },
+  "kalgebra": {
+   "name": "KAlgebra",
+   "desc": "Graph functions in 2D and 3D",
+   "apt": [
+    "kalgebra"
+   ]
+  },
+  "geogebra": {
+   "name": "GeoGebra",
+   "desc": "Interactive geometry. Opens its website",
+   "url": "https://www.geogebra.org/classic"
+  },
+  "latex": {
+   "name": "LaTeX",
+   "desc": "Typeset papers and equations, with the TeXstudio editor",
+   "apt": [
+    "texlive-latex-recommended",
+    "texlive-latex-extra",
+    "texlive-fonts-recommended",
+    "texlive-science",
+    "texstudio"
+   ]
+  },
+  "labplot": {
+   "name": "LabPlot",
+   "desc": "Plot and analyse measurements",
+   "apt": [
+    "labplot"
+   ]
+  },
+  "stellarium": {
+   "name": "Stellarium",
+   "desc": "The night sky above you, tonight",
+   "apt": [
+    "stellarium"
+   ]
+  },
+  "step": {
+   "name": "Step",
+   "desc": "Build small physics experiments and watch them run",
+   "apt": [
+    "step"
+   ]
+  },
+  "kalzium": {
+   "name": "Kalzium",
+   "desc": "The periodic table, in depth",
+   "apt": [
+    "kalzium"
+   ]
+  },
+  "avogadro": {
+   "name": "Avogadro",
+   "desc": "Build and turn molecules in 3D",
+   "apt": [
+    "avogadro"
+   ]
+  },
+  "pymol": {
+   "name": "PyMOL",
+   "desc": "Look at proteins in 3D",
+   "apt": [
+    "pymol"
+   ]
+  },
+  "imagej": {
+   "name": "ImageJ",
+   "desc": "Measure microscope images",
+   "apt": [
+    "imagej"
+   ]
+  },
+  "qgis": {
+   "name": "QGIS",
+   "desc": "Make and study maps",
+   "apt": [
+    "qgis"
+   ]
+  },
+  "anki": {
+   "name": "Anki",
+   "desc": "Flashcards that come back just before you forget. Opens its website",
+   "url": "https://apps.ankiweb.net/"
+  },
+  "zotero": {
+   "name": "Zotero",
+   "desc": "Keep your sources and write the bibliography. Opens its website",
+   "url": "https://www.zotero.org/download/"
+  },
+  "xournalpp": {
+   "name": "Xournal++",
+   "desc": "Handwritten notes, and writing on PDFs",
+   "apt": [
+    "xournalpp"
+   ]
+  },
+  "focuswriter": {
+   "name": "FocusWriter",
+   "desc": "A quiet page for writing",
+   "apt": [
+    "focuswriter"
+   ]
+  },
+  "calibre": {
+   "name": "calibre",
+   "desc": "Your library of e-books",
+   "apt": [
+    "calibre"
+   ]
+  },
+  "parley": {
+   "name": "Parley",
+   "desc": "Practise vocabulary",
+   "apt": [
+    "parley"
+   ]
+  },
+  "pspp": {
+   "name": "PSPP",
+   "desc": "Statistics for surveys, like SPSS",
+   "apt": [
+    "pspp"
+   ]
+  },
+  "gnucash": {
+   "name": "GnuCash",
+   "desc": "Real double-entry bookkeeping",
+   "apt": [
+    "gnucash"
+   ]
+  },
+  "projects": {
+   "name": "ProjectLibre",
+   "desc": "Plan projects. Opens its website",
+   "url": "https://www.projectlibre.com/"
+  }
+ }
 }
