@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
-"""Draws the boot splash, GRUB, login and installer images, so they all share one logo."""
+"""Draws the start menu and Calamares images. The boot animation has its own: make-boot-images.py."""
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 OVERLAY = Path(__file__).resolve().parent.parent / "overlay"
-PLYMOUTH = OVERLAY / "usr/share/plymouth/themes/periphery"
 CALAMARES = OVERLAY / "etc/calamares/branding/periphery"
 GRUB = OVERLAY / "usr/share/grub/themes/periphery"
-GREEN, CREAM, SAND = "#4A7A68", "#F1EEE4", "#C8B08A"
-FONT = "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
+GREEN, CREAM, MINT = "#4A7A68", "#F1EEE4", "#4FA685"
 SS = 8      # draw large, then shrink, for smooth edges
 
 
-def box(width, height, radius, color, outline=None):
+def box(width, height, radius, color):
     img = Image.new("RGBA", (width * SS, height * SS))
-    ImageDraw.Draw(img).rounded_rectangle((0, 0, width * SS - 1, height * SS - 1), radius * SS, fill=color,
-                                          outline=outline, width=SS * 2 if outline else 0)
+    ImageDraw.Draw(img).rounded_rectangle((0, 0, width * SS - 1, height * SS - 1), radius * SS, fill=color)
     return img.resize((width, height), Image.LANCZOS)
 
 
@@ -32,30 +29,21 @@ def logo(size):
     return img
 
 
-def text(words, size, color=CREAM, weight=500):
-    font = ImageFont.truetype(FONT, size * 2)
-    font.set_variation_by_axes([100, weight])
-    left, top, right, bottom = (round(v) for v in font.getbbox(words))
-    img = Image.new("RGBA", (right - left + 4, bottom - top + 4))
-    ImageDraw.Draw(img).text((2 - left, 2 - top), words, font=font, fill=color)
-    return img.resize((img.width // 2, img.height // 2), Image.LANCZOS)
-
-
 def main():
-    circle(132, GREEN).save(PLYMOUTH / "disc.png")
-    circle(30, CREAM).save(PLYMOUTH / "dot.png")
-    text("Periphery", 30).save(PLYMOUTH / "logo.png")
-    box(320, 46, 12, "#22352D", SAND).save(PLYMOUTH / "entry.png")
-    circle(9, CREAM).save(PLYMOUTH / "bullet.png")
-
     side = Image.new("RGBA", (160, 160))        # the sidebar leaves no room around it
     side.alpha_composite(logo(104), (28, 30))
     side.save(CALAMARES / "logo.png")
     logo(160).save(CALAMARES / "banner.png")
 
-    logo(112).save(GRUB / "logo.png")
+    ring = Image.new("RGBA", (200 * SS, 200 * SS))      # the logo inside the ring from our apps, closed
+    pen = ImageDraw.Draw(ring)
+    pen.ellipse((10 * SS, 10 * SS, 190 * SS, 190 * SS), outline=MINT, width=3 * SS)
+    pen.ellipse((92 * SS, 3 * SS, 108 * SS, 19 * SS), fill=MINT)
+    ring = ring.resize((200, 200), Image.LANCZOS)
+    ring.alpha_composite(logo(112), (44, 44))
+    ring.save(GRUB / "logo.png")
     # GRUB stretches the middle of a box that is cut in nine pieces.
-    selected = box(36, 36, 10, SAND)
+    selected = box(36, 36, 11, "#333336")
     for row, vertical in enumerate(("n", "", "s")):
         for column, horizontal in enumerate(("w", "", "e")):
             piece = selected.crop((column * 12, row * 12, column * 12 + 12, row * 12 + 12))

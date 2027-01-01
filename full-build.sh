@@ -41,8 +41,8 @@ mount -t sysfs sys "$ROOTFS/sys"
 mount --bind /dev "$ROOTFS/dev"
 mount --bind /dev/pts "$ROOTFS/dev/pts"
 for size in 16 18; do
-    inside grub-mkfont -s "$size" -n Ubuntu -o "/usr/share/grub/themes/periphery/ubuntu-$size.pf2" \
-        "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf"
+    inside grub-mkfont -s "$size" -n Adwaita -o "/usr/share/grub/themes/periphery/adwaita-$size.pf2" \
+        /usr/share/fonts/truetype/adwaita/AdwaitaSans-Regular.ttf
 done
 T=/usr/share/plymouth/themes
 inside update-alternatives --install $T/default.plymouth default.plymouth $T/periphery/periphery.plymouth 200

@@ -26,8 +26,8 @@ cat > "$ISO_STAGING/boot/grub/grub.cfg" <<'CFG'
 set default=0
 set timeout=8
 set theme_dir=/boot/grub/themes/periphery
-loadfont $theme_dir/ubuntu-16.pf2
-loadfont $theme_dir/ubuntu-18.pf2
+loadfont $theme_dir/adwaita-16.pf2
+loadfont $theme_dir/adwaita-18.pf2
 loadfont /boot/grub/unicode.pf2
 # The text console needs a narrow font, or graphics mode refuses to start.
 set gfxterm_font="Unifont Regular 16"

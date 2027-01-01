@@ -1,8 +1,8 @@
-# Periphery's start menu. The fonts are made from Ubuntu's by full-build.sh.
+# Periphery's start menu. The fonts are made from Adwaita Sans by full-build.sh.
 # With Secure Boot on, GRUB refuses extra fonts and uses its own, so the layout
 # has to work with both.
 title-text: ""
-desktop-color: "#14201B"
+desktop-color: "#0B0B0D"
 terminal-font: "Unifont Regular 16"
 terminal-left: "0"
 terminal-top: "0"
@@ -11,20 +11,20 @@ terminal-height: "100%"
 terminal-border: "0"
 
 + image {
-    left = 50%-56
-    top = 16%
-    width = 112
-    height = 112
+    left = 50%-100
+    top = 14%
+    width = 200
+    height = 200
     file = "logo.png"
 }
 + boot_menu {
-    left = 50%-260
-    top = 16%+160
-    width = 520
-    height = 45%
-    item_font = "Ubuntu Regular 18"
-    item_color = "#F1EEE4"
-    selected_item_color = "#14201B"
+    left = 50%-230
+    top = 14%+250
+    width = 460
+    height = 40%
+    item_font = "Adwaita Regular 18"
+    item_color = "#A5A5AB"
+    selected_item_color = "#F5F5F7"
     selected_item_pixmap_style = "select_*.png"
     item_height = 26
     item_padding = 10
@@ -37,7 +37,7 @@ terminal-border: "0"
     top = 92%
     width = 100%
     align = "center"
-    color = "#9DB0A6"
-    font = "Ubuntu Regular 16"
+    color = "#77777D"
+    font = "Adwaita Regular 16"
     text = "Starting in %d seconds"
 }
