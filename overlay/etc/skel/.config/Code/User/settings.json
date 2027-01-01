@@ -1,3 +1,33 @@
 {
-    "chat.disableAIFeatures": true
+    "chat.disableAIFeatures": true,
+    "extensions.allowed": {
+        "*": true,
+        "github.copilot": false,
+        "github.copilot-chat": false,
+        "anthropic.claude-code": false,
+        "openai.chatgpt": false,
+        "google.geminicodeassist": false,
+        "google.gemini-cli-vscode-ide-companion": false,
+        "continue.continue": false,
+        "saoudrizwan.claude-dev": false,
+        "rooveterinaryinc.roo-cline": false,
+        "kilocode.kilo-code": false,
+        "codeium.codeium": false,
+        "codeium.windsurfpyintellisense": false,
+        "tabnine.tabnine-vscode": false,
+        "sourcegraph.cody-ai": false,
+        "sourcegraph.amp": false,
+        "supermaven.supermaven": false,
+        "amazonwebservices.amazon-q-vscode": false,
+        "augment.vscode-augment": false,
+        "blackboxapp.blackbox": false,
+        "blackboxapp.blackboxagent": false,
+        "visualstudioexptteam.vscodeintellicode": false,
+        "qodo.qodo-gen": false,
+        "alibaba-cloud.tongyi-lingma": false,
+        "danielsanmedium.dscodegpt": false,
+        "genieai.chatgpt-vscode": false,
+        "phind.phind": false,
+        "bito.bito": false
+    }
 }
