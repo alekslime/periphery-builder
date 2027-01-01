@@ -1,4 +1,4 @@
-# Periphery prompt: folder, git branch, and a gold arrow that turns red after
+# Periphery prompt: folder, git branch, and a sand arrow that turns red after
 # a command fails. Loaded from ~/.bash_aliases; delete that line to go back.
 __periphery_ps1() {
     local status=$? arrow='\[\e[33m\]' branch
