@@ -1,0 +1,7 @@
+# AI pages inside sites that stay reachable. Firefox match patterns,
+# applied through the WebsiteFilter policy. Same category names as lists/.
+
+*://duckduckgo.com/*ia=chat*
+*://www.bing.com/chat*
+*://x.com/i/grok*
+*://huggingface.co/chat*

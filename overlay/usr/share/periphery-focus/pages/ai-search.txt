@@ -1,0 +1,4 @@
+# udm=50 is Google's AI Mode tab.
+*://www.google.com/search*udm=50*
+*://www.google.com/ai*
+*://www.bing.com/copilotsearch*
