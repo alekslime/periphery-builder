@@ -29,6 +29,7 @@ Dot position in disc radii: 0.442 right, 0.388 up, radius 0.228.
 | Start menu | `usr/share/grub/themes/periphery/` |
 | Login and lock screens: the ring clock | `usr/share/gnome-shell/extensions/periphery-login@periphery-os/` |
 | Installer | `usr/share/periphery-installer/` |
+| The ring in our own apps | Drawn by `usr/share/periphery-common/ring.py` |
 | Book covers in the Library | Drawn by `usr/share/periphery-library/covers.py` |
 | Installer for choosing partitions (Calamares) | `etc/calamares/branding/periphery/` |
 

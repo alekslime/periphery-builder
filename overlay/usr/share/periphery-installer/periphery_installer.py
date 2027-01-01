@@ -5,7 +5,6 @@ Periphery's installer, the window. It asks the questions; engine.py does the wor
 Language and keyboard, disk, account, one last look, then a ring that fills up.
 """
 import json
-import math
 import re
 import subprocess
 import sys
@@ -21,6 +20,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("GnomeDesktop", "4.0")
 from gi.repository import Adw, Gdk, Gio, GLib, GnomeDesktop, Gtk  # noqa: E402
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "periphery-common"))
+from ring import Ring  # noqa: E402
 
 ENGINE = ["sudo", "-n", "python3", "-I", str(Path(__file__).resolve().parent / "engine.py")]
 LOG = Path("/var/log/periphery-installer.log")
@@ -111,49 +113,6 @@ def time_zones():
 
 
 # ---------- Pieces of the window ----------
-
-class Ring(Gtk.Overlay):
-    """Progress as a circle, with Periphery's dot travelling along it."""
-
-    def __init__(self):
-        super().__init__(halign=Gtk.Align.CENTER)
-        self.shown = 0.0
-        self.area = Gtk.DrawingArea(content_width=230, content_height=230, css_classes=["ring"])
-        self.area.set_draw_func(self._draw)
-        self.set_child(self.area)
-        self.text = Gtk.Label(label="0%", css_classes=["percent"])
-        self.add_overlay(self.text)
-        target = Adw.CallbackAnimationTarget.new(self._move)
-        self.glide = Adw.SpringAnimation.new(self, 0, 0, Adw.SpringParams.new(1, 1, 22), target)
-        self.glide.set_epsilon(0.0005)
-
-    def set(self, done):
-        self.glide.pause()
-        self.glide.set_value_from(self.shown)
-        self.glide.set_value_to(done)
-        self.glide.play()
-
-    def _move(self, value):
-        self.shown = min(1.0, max(0.0, value))
-        self.text.set_label(f"{round(self.shown * 100)}%")
-        self.area.queue_draw()
-
-    def _draw(self, area, cr, width, height):
-        ink, green = self.text.get_color(), area.get_color()
-        radius, top = min(width, height) / 2 - 12, -math.pi / 2
-        cr.translate(width / 2, height / 2)
-        cr.set_line_width(5)
-        cr.set_line_cap(1)      # round
-        cr.set_source_rgba(ink.red, ink.green, ink.blue, 0.10)
-        cr.arc(0, 0, radius, 0, 2 * math.pi)
-        cr.stroke()
-        end = top + 2 * math.pi * self.shown
-        cr.set_source_rgba(green.red, green.green, green.blue, 1)
-        cr.arc(0, 0, radius, top, end)
-        cr.stroke()
-        cr.arc(math.cos(end) * radius, math.sin(end) * radius, 9, 0, 2 * math.pi)
-        cr.fill()
-
 
 class Choice(Adw.ComboRow):
     """A row that opens a long list with a search box."""
@@ -441,7 +400,8 @@ class InstallerWindow(Adw.ApplicationWindow):
                 "keyboard": self.keyboard.key}
 
     def _install(self):
-        self.ring = Ring()
+        percent = Gtk.Label(label="0%", css_classes=["percent"])
+        self.ring = Ring(percent, moved=lambda shown: percent.set_label(f"{round(shown * 100)}%"))
         self.step = label("Preparing the disk", "dim-label")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         box.append(self.ring)
