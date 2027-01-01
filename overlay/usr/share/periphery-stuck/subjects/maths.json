@@ -1,0 +1,257 @@
+{
+  "name": "Mathematics",
+  "topics": [
+    {
+      "id": "start",
+      "name": "I don't know where to start",
+      "match": [
+        "start",
+        "begin",
+        "no idea",
+        "where do i",
+        "word problem",
+        "what do they want"
+      ],
+      "hints": [
+        "Write two lists: what you know, and what you have to find.",
+        "Draw it, or make a table of a few values, even if the problem doesn't ask for it.",
+        "Which definitions do the words in the question point to? Write them out in full.",
+        "Solve an easier version: smaller numbers, fewer variables, a special case.",
+        "Work backwards. What would you need to know just before the last step?"
+      ],
+      "read": [
+        {
+          "title": "How to Solve It, a summary",
+          "url": "https://en.wikipedia.org/wiki/How_to_Solve_It"
+        },
+        {
+          "title": "How to study math",
+          "url": "https://tutorial.math.lamar.edu/Extras/StudyMath/HowToStudyMath.aspx"
+        }
+      ]
+    },
+    {
+      "id": "algebra",
+      "name": "Algebra and equations",
+      "match": [
+        "equation",
+        "solve for",
+        "factor",
+        "simplify",
+        "fraction",
+        "exponent",
+        "inequality",
+        "quadratic",
+        "logarithm"
+      ],
+      "hints": [
+        "Put your answer back into the original equation. Is it true? If not, which line was the last true one?",
+        "Do one thing per line, and the same thing to both sides.",
+        "Check every minus sign in front of a bracket.",
+        "Did you divide by something that could be zero, or square both sides? What can that add or lose?",
+        "Try a number in the line before and the line after each step. Where do they stop agreeing?"
+      ],
+      "read": [
+        {
+          "title": "Algebra notes",
+          "url": "https://tutorial.math.lamar.edu/Classes/Alg/Alg.aspx"
+        },
+        {
+          "title": "Common math errors",
+          "url": "https://tutorial.math.lamar.edu/Extras/CommonErrors/CommonMathErrors.aspx"
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "name": "Limits",
+      "match": [
+        "limit",
+        "approaches",
+        "infinity",
+        "indeterminate",
+        "0/0",
+        "l'hopital",
+        "continuous",
+        "continuity"
+      ],
+      "hints": [
+        "What happens if you just put the value in? Is it a number, or a form like 0/0?",
+        "Use a calculator for values close by, from both sides. What do you expect the answer to be?",
+        "Can you factor, or multiply by the conjugate, so the troublesome part cancels?",
+        "For infinity: which term grows fastest, above and below the line?",
+        "Before using a theorem, check its conditions. Do they hold here?"
+      ],
+      "read": [
+        {
+          "title": "Limits",
+          "url": "https://tutorial.math.lamar.edu/Classes/CalcI/limitsIntro.aspx"
+        },
+        {
+          "title": "Khan Academy: limits",
+          "url": "https://www.khanacademy.org/math/calculus-1/cs1-limits-and-continuity"
+        }
+      ]
+    },
+    {
+      "id": "derivatives",
+      "name": "Derivatives",
+      "match": [
+        "derivative",
+        "differentiate",
+        "chain rule",
+        "product rule",
+        "quotient rule",
+        "slope",
+        "tangent",
+        "rate of change",
+        "optimization"
+      ],
+      "hints": [
+        "Name the outermost operation: is it a product, a quotient, or a function inside a function?",
+        "For a function inside another, write down the outer and the inner one separately first.",
+        "Did you multiply by the derivative of the inside?",
+        "For a word problem: which quantity changes, with respect to what? Write that as a symbol.",
+        "Check with numbers: is (f(x + 0.001) - f(x)) / 0.001 close to your answer?"
+      ],
+      "read": [
+        {
+          "title": "Derivatives",
+          "url": "https://tutorial.math.lamar.edu/Classes/CalcI/DerivativeIntro.aspx"
+        },
+        {
+          "title": "The essence of calculus",
+          "url": "https://www.3blue1brown.com/topics/calculus"
+        }
+      ]
+    },
+    {
+      "id": "integrals",
+      "name": "Integrals",
+      "match": [
+        "integral",
+        "integrate",
+        "antiderivative",
+        "substitution",
+        "by parts",
+        "area under",
+        "partial fractions"
+      ],
+      "hints": [
+        "Differentiate your answer. Do you get back what you started with?",
+        "Is part of the integrand the derivative of another part? That suggests a substitution.",
+        "If it's a product with no such pair, which factor gets simpler when you differentiate it?",
+        "Did you change the limits along with the variable?",
+        "Sketch the curve. Should the answer be positive, and roughly how large?"
+      ],
+      "read": [
+        {
+          "title": "Integration techniques",
+          "url": "https://tutorial.math.lamar.edu/Classes/CalcII/IntTechIntro.aspx"
+        },
+        {
+          "title": "Integrals",
+          "url": "https://tutorial.math.lamar.edu/Classes/CalcI/IntegralsIntro.aspx"
+        }
+      ]
+    },
+    {
+      "id": "linear",
+      "name": "Linear algebra",
+      "match": [
+        "matrix",
+        "matrices",
+        "vector",
+        "eigenvalue",
+        "eigenvector",
+        "determinant",
+        "basis",
+        "linear independence",
+        "span",
+        "rank"
+      ],
+      "hints": [
+        "Write the size of every matrix next to it. Does each product fit?",
+        "What does this matrix do to (1, 0) and to (0, 1)? Draw it.",
+        "Turn the question into a system of equations. What are the unknowns?",
+        "Redo the row reduction, writing down the operation beside each step.",
+        "Multiply it out to check: does Av really equal the number times v?"
+      ],
+      "read": [
+        {
+          "title": "Essence of linear algebra",
+          "url": "https://www.3blue1brown.com/topics/linear-algebra"
+        },
+        {
+          "title": "MIT 18.06",
+          "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+        }
+      ]
+    },
+    {
+      "id": "proofs",
+      "name": "Proofs",
+      "match": [
+        "proof",
+        "prove",
+        "induction",
+        "contradiction",
+        "if and only if",
+        "show that",
+        "theorem",
+        "lemma"
+      ],
+      "hints": [
+        "Write what you may assume at the top, and what you must show at the bottom. The work is in between.",
+        "Replace each technical word with its definition.",
+        "Try three examples. Why does it work in each of them?",
+        "Try to build a counterexample. What stops you? That is often the heart of the proof.",
+        "For induction: say exactly what you assume for n, and mark where you use it for n + 1."
+      ],
+      "read": [
+        {
+          "title": "Book of Proof",
+          "url": "https://richardhammack.github.io/BookOfProof/"
+        },
+        {
+          "title": "Proof writing tips",
+          "url": "https://tutorial.math.lamar.edu/Extras/StudyMath/HowToStudyMath.aspx"
+        }
+      ]
+    },
+    {
+      "id": "probability",
+      "name": "Probability and statistics",
+      "match": [
+        "probability",
+        "random variable",
+        "conditional",
+        "bayes",
+        "permutation",
+        "combination",
+        "distribution",
+        "expected value",
+        "variance",
+        "p-value",
+        "hypothesis"
+      ],
+      "hints": [
+        "List the possible outcomes for a small case. Are they all equally likely?",
+        "Does the order matter? Can something be picked twice?",
+        "Is it \"A and B\", \"A or B\", or \"A if B has happened\"? Write it in symbols.",
+        "Are the events really independent, or did you assume it?",
+        "Simulate it a few thousand times in Python. Does your answer agree?"
+      ],
+      "read": [
+        {
+          "title": "Seeing Theory",
+          "url": "https://seeing-theory.brown.edu/"
+        },
+        {
+          "title": "OpenIntro Statistics",
+          "url": "https://www.openintro.org/book/os/"
+        }
+      ]
+    }
+  ]
+}

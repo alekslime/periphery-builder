@@ -36,16 +36,32 @@ class Subjects(unittest.TestCase):
                 self.assertEqual(t["match"], [m.lower() for m in t["match"]], t["id"])
 
     def test_real_error_messages_find_their_topic(self):
-        c = load_subjects()[0]
-        for text, topic in [
-            ("Segmentation fault (core dumped)", "segfault"),
-            ("main.c:(.text+0x1e): undefined reference to `pow'", "linking"),
-            ("main.c:4:5: error: expected ';' before 'return'", "compiler-errors"),
-            ("free(): double free detected in tcache 2", "memory"),
-            ("*** stack smashing detected ***: terminated", "arrays"),
+        subjects = {s["name"]: s for s in load_subjects()}
+        for subject, text, topic in [
+            ("C", "Segmentation fault (core dumped)", "segfault"),
+            ("C", "main.c:(.text+0x1e): undefined reference to `pow'", "linking"),
+            ("C", "main.c:4:5: error: expected ';' before 'return'", "compiler-errors"),
+            ("C", "free(): double free detected in tcache 2", "memory"),
+            ("C", "*** stack smashing detected ***: terminated", "arrays"),
+            ("Python", "SyntaxError: '(' was never closed", "syntax"),
+            ("Python", "NameError: name 'total' is not defined", "names"),
+            ("Python", "TypeError: 'NoneType' object is not subscriptable", "types"),
+            ("Python", "IndexError: list index out of range", "lookup"),
+            ("Python", "ValueError: invalid literal for int() with base 10: ''", "values"),
+            ("Python", "AttributeError: 'list' object has no attribute 'push'", "values"),
+            ("Python", "ModuleNotFoundError: No module named 'numpy'", "imports"),
+            ("Python", "RecursionError: maximum recursion depth exceeded", "recursion"),
+            ("Python", "FileNotFoundError: [Errno 2] No such file or directory: 'a.txt'", "files"),
+            ("Python", "UnboundLocalError: cannot access local variable 'x'", "names"),
+            ("Mathematics", "I have to find the derivative of sin(x^2)", "derivatives"),
+            ("Mathematics", "integrate x e^x", "integrals"),
+            ("Mathematics", "show that the sum is even by induction", "proofs"),
+            ("Mathematics", "find the eigenvalues of this matrix", "linear"),
+            ("Mathematics", "what is the probability of two heads", "probability"),
         ]:
-            self.assertEqual(suggest_topic(c, text)["id"], topic, text)
-        self.assertIsNone(suggest_topic(c, "zzz"))
+            self.assertEqual(suggest_topic(subjects[subject], text)["id"], topic, text)
+        for subject in subjects.values():
+            self.assertIsNone(suggest_topic(subject, "zzz"))
 
 
 @unittest.skipUnless(HAS_DISPLAY, "no display")

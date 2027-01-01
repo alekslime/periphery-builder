@@ -1,0 +1,368 @@
+{
+  "name": "Python",
+  "topics": [
+    {
+      "id": "syntax",
+      "name": "Syntax or indentation error",
+      "match": [
+        "syntaxerror",
+        "indentationerror",
+        "taberror",
+        "invalid syntax",
+        "unexpected indent",
+        "expected an indented block",
+        "was never closed",
+        "unterminated string"
+      ],
+      "hints": [
+        "Read the last line of the message first, then look where the small arrow points.",
+        "If that line looks fine, look at the line above it. Is every bracket and quote closed?",
+        "Does each line that starts a block end with a colon?",
+        "Turn on visible spaces in your editor. Are tabs and spaces mixed?",
+        "Comment out half of the file. Is the error still there? Keep halving until one line is left."
+      ],
+      "read": [
+        {
+          "title": "Python tutorial: errors",
+          "url": "https://docs.python.org/3/tutorial/errors.html"
+        },
+        {
+          "title": "How indentation works",
+          "url": "https://docs.python.org/3/reference/lexical_analysis.html#indentation"
+        }
+      ]
+    },
+    {
+      "id": "names",
+      "name": "NameError or UnboundLocalError",
+      "match": [
+        "nameerror",
+        "is not defined",
+        "unboundlocalerror",
+        "cannot access local variable",
+        "global variable",
+        "scope"
+      ],
+      "hints": [
+        "Compare the spelling where you create the name and where you use it, capitals included.",
+        "Follow the program in the order it runs. Has the line that creates this name run yet?",
+        "Is the name created inside a function, an if or a loop that may not have run?",
+        "If you assign to a name anywhere in a function, Python treats it as local in all of it. Does that happen here?",
+        "What could you pass in as an argument, or return, so the function doesn't need the outside name?"
+      ],
+      "read": [
+        {
+          "title": "Scopes and namespaces",
+          "url": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces"
+        },
+        {
+          "title": "FAQ: UnboundLocalError",
+          "url": "https://docs.python.org/3/faq/programming.html#why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value"
+        }
+      ]
+    },
+    {
+      "id": "types",
+      "name": "TypeError",
+      "match": [
+        "typeerror",
+        "unsupported operand",
+        "not callable",
+        "positional argument",
+        "can only concatenate",
+        "not subscriptable",
+        "nonetype",
+        "not iterable",
+        "must be str"
+      ],
+      "hints": [
+        "The message names the types it got. Which variable has the type you didn't expect?",
+        "Print type(x) and repr(x) just before the line that fails.",
+        "If something is None, which function gave it to you, and does every path through it return a value?",
+        "Where does the value first get the wrong type? input(), for one, always gives you text.",
+        "Write down what type each name should have, line by line, and compare it with what you printed."
+      ],
+      "read": [
+        {
+          "title": "Built-in types",
+          "url": "https://docs.python.org/3/library/stdtypes.html"
+        },
+        {
+          "title": "Defining functions",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+        }
+      ]
+    },
+    {
+      "id": "lookup",
+      "name": "IndexError or KeyError",
+      "match": [
+        "indexerror",
+        "keyerror",
+        "out of range",
+        "list index",
+        "off by one",
+        "dictionary key"
+      ],
+      "hints": [
+        "Print the index or key, and the length or the keys, right before the failing line.",
+        "A list with n items: what are its first and last valid index?",
+        "Does your loop go one step too far, or look at i + 1 on the last turn?",
+        "Is the list ever empty, or changed while you loop over it?",
+        "Could you loop over the items themselves and not need an index?"
+      ],
+      "read": [
+        {
+          "title": "Data structures",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        },
+        {
+          "title": "Looping techniques",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html#looping-techniques"
+        }
+      ]
+    },
+    {
+      "id": "values",
+      "name": "ValueError or AttributeError",
+      "match": [
+        "valueerror",
+        "attributeerror",
+        "has no attribute",
+        "invalid literal",
+        "not enough values to unpack",
+        "too many values to unpack",
+        "could not convert"
+      ],
+      "hints": [
+        "Print repr() of the value. Are there spaces, a newline or an empty string you couldn't see?",
+        "For a missing attribute: what type is the object really? Use type(x) and dir(x).",
+        "Is the file you wrote named like a module you import, such as random.py?",
+        "When unpacking, how many items are on each side?",
+        "What should your program do when the input isn't what you hoped for? Decide that first, then write it."
+      ],
+      "read": [
+        {
+          "title": "Built-in exceptions",
+          "url": "https://docs.python.org/3/library/exceptions.html"
+        },
+        {
+          "title": "Handling exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "name": "A loop does the wrong thing",
+      "match": [
+        "loop",
+        "infinite",
+        "never ends",
+        "while",
+        "for i",
+        "range(",
+        "keeps running",
+        "skips"
+      ],
+      "hints": [
+        "Do the first three turns by hand on paper, with a column for every variable.",
+        "What makes this loop stop, and which line brings it closer to that?",
+        "Is each line inside the loop, or after it, where you meant it to be? Check the indentation.",
+        "Is something reset to its starting value on every turn that should be set once before the loop?",
+        "Are you removing items from the list you're looping over?"
+      ],
+      "read": [
+        {
+          "title": "for, range, break and continue",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+        },
+        {
+          "title": "Python Tutor: watch it run",
+          "url": "https://pythontutor.com/"
+        }
+      ]
+    },
+    {
+      "id": "aliasing",
+      "name": "Something changed that shouldn't have",
+      "match": [
+        "changed",
+        "copy",
+        "mutable",
+        "default argument",
+        "same list",
+        "by reference",
+        "shared"
+      ],
+      "hints": [
+        "After b = a, how many lists are there? Check with a is b.",
+        "Which functions are given this list, and do any of them change it?",
+        "Is there a list or dictionary as a default value in a def line? When is it created?",
+        "If you copied a list of lists, did the inner lists get copied too?",
+        "Draw boxes for the objects and arrows for the names. Which arrows meet?"
+      ],
+      "read": [
+        {
+          "title": "FAQ: why did y change too?",
+          "url": "https://docs.python.org/3/faq/programming.html#why-did-changing-list-y-also-change-list-x"
+        },
+        {
+          "title": "The copy module",
+          "url": "https://docs.python.org/3/library/copy.html"
+        }
+      ]
+    },
+    {
+      "id": "imports",
+      "name": "Modules and packages",
+      "match": [
+        "modulenotfounderror",
+        "importerror",
+        "no module named",
+        "cannot import",
+        "pip",
+        "venv",
+        "externally-managed-environment",
+        "circular import"
+      ],
+      "hints": [
+        "Which Python runs your program? Print sys.executable. Is it the one you installed the package for?",
+        "Have you made and activated a virtual environment for this project?",
+        "Is the name you install the same as the name you import? They can differ.",
+        "Is one of your own files hiding the real module by having the same name?",
+        "If two of your files import each other, what could move to a third one?"
+      ],
+      "read": [
+        {
+          "title": "Virtual environments and packages",
+          "url": "https://docs.python.org/3/tutorial/venv.html"
+        },
+        {
+          "title": "Modules",
+          "url": "https://docs.python.org/3/tutorial/modules.html"
+        }
+      ]
+    },
+    {
+      "id": "recursion",
+      "name": "Recursion",
+      "match": [
+        "recursionerror",
+        "maximum recursion depth",
+        "recursion",
+        "recursive",
+        "base case"
+      ],
+      "hints": [
+        "What is the smallest input, where the answer is obvious? Does your function handle it first?",
+        "Does each call get closer to that smallest input?",
+        "Assume the function already works for a smaller input. How would you use that result?",
+        "Do you return the result of the inner call, or only make the call?",
+        "Write out every call for an input of size three, each one indented below its caller."
+      ],
+      "read": [
+        {
+          "title": "Think Python",
+          "url": "https://greenteapress.com/wp/think-python-3rd-edition/"
+        },
+        {
+          "title": "Python Tutor: watch it run",
+          "url": "https://pythontutor.com/"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "name": "Reading and writing files",
+      "match": [
+        "filenotfounderror",
+        "no such file",
+        "open(",
+        "permissionerror",
+        "unicodedecodeerror",
+        "csv",
+        "json.decoder",
+        "empty file"
+      ],
+      "hints": [
+        "Which folder does the program run in? Print Path.cwd() and compare it with where the file is.",
+        "Print the first line with repr(). Is the content what you think it is?",
+        "Which mode did you open it in, and what does \"w\" do to a file that already exists?",
+        "Have you already read to the end once? What does a second read give you?",
+        "Is the file closed before you look at it? See what with does."
+      ],
+      "read": [
+        {
+          "title": "Reading and writing files",
+          "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
+        },
+        {
+          "title": "pathlib",
+          "url": "https://docs.python.org/3/library/pathlib.html"
+        }
+      ]
+    },
+    {
+      "id": "wrong-answer",
+      "name": "It runs, but the answer is wrong",
+      "match": [
+        "wrong answer",
+        "wrong result",
+        "wrong output",
+        "incorrect",
+        "doesn't work",
+        "not working",
+        "test fails",
+        "assertionerror"
+      ],
+      "hints": [
+        "Find the smallest input that gives a wrong answer. What should it give, worked out by hand?",
+        "Print the values halfway through. Are they still right there? Move towards the mistake from both sides.",
+        "Explain the code aloud, line by line, saying what it does and not what you meant it to do.",
+        "Check the edges: nothing, one item, two equal items, a negative number.",
+        "Put breakpoint() before the suspicious part and step through it with n."
+      ],
+      "read": [
+        {
+          "title": "The Python debugger",
+          "url": "https://docs.python.org/3/library/pdb.html"
+        },
+        {
+          "title": "FAQ: programming",
+          "url": "https://docs.python.org/3/faq/programming.html"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "name": "I don't know where to start",
+      "match": [
+        "start",
+        "begin",
+        "no idea",
+        "blank",
+        "assignment",
+        "homework",
+        "where do i"
+      ],
+      "hints": [
+        "Write the task in your own words, without looking at it. What goes in, and what comes out?",
+        "Solve one small example on paper. What did you do first, second, third?",
+        "Write those steps as comments in the file, before any code.",
+        "Which step could you write right now? Write only that one, and print its result.",
+        "Have you solved something similar before? What was the same about it?"
+      ],
+      "read": [
+        {
+          "title": "How to Solve It, a summary",
+          "url": "https://en.wikipedia.org/wiki/How_to_Solve_It"
+        },
+        {
+          "title": "An informal introduction to Python",
+          "url": "https://docs.python.org/3/tutorial/introduction.html"
+        }
+      ]
+    }
+  ]
+}
