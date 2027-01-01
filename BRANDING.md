@@ -10,7 +10,7 @@ desert, the icons and one green for the things you press.
 | Text | `#1D1D1F` | `#F5F5F7` | Text |
 | Button green | `#2F7D61` | `#368467` | Switches, main buttons, selection |
 
-The boot screens and Calamares still use the older dark green
+The boot screens are near black (`#0B0B0D`). Calamares still uses the older dark green
 (`#14201B`), sand (`#C8B08A`) and cream (`#F1EEE4`).
 
 The logo is a green disc with a **cream** dot, between the centre and the edge.
@@ -25,7 +25,7 @@ Dot position in disc radii: 0.442 right, 0.388 up, radius 0.228.
 | Icons | `usr/share/icons/Periphery/`, drawn by `branding/make-icons.py` |
 | Window open and close: the Focus effect, 340 ms | `etc/skel/.config/burn-my-windows/` |
 | Terminal palette, prompt, `fastfetch` | `etc/skel/.local/share/org.gnome.Ptyxis/palettes/`, `usr/share/periphery/`, `etc/fastfetch/` |
-| Boot splash | `usr/share/plymouth/themes/periphery/` |
+| Boot animation | `usr/share/plymouth/themes/periphery/`, drawn by `branding/make-boot-images.py` |
 | Start menu | `usr/share/grub/themes/periphery/` |
 | Login and lock screens: the ring clock | `usr/share/gnome-shell/extensions/periphery-login@periphery-os/` |
 | Installer | `usr/share/periphery-installer/` |
@@ -33,8 +33,12 @@ Dot position in disc radii: 0.442 right, 0.388 up, radius 0.228.
 | Book covers in the Library | Drawn by `usr/share/periphery-library/covers.py` |
 | Installer for choosing partitions (Calamares) | `etc/calamares/branding/periphery/` |
 
-The images for the boot splash, start menu and Calamares are
-drawn by `branding/make-images.py`.
+The images for the start menu and Calamares are drawn by `branding/make-images.py`.
+
+The boot animation is about 50 small pictures, 0.3 MB together, that the boot
+screen moves around by the clock, so a slow computer skips frames but never
+plays in slow motion. It doesn't make starting longer: it stops when the
+computer is ready, wherever it is. The ring closes only if there is time left.
 
 Every movement in the desktop uses the springs in `modules/spring.js`. GNOME turns
 animations off on computers without graphics acceleration.

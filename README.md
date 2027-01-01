@@ -62,7 +62,7 @@ remove old runs when you need the space.
 | `overlay/` | Everything Periphery adds, at its real path. Our apps are in `usr/share/periphery-*` |
 | `apply-overlay.sh` | Copies `overlay/` into a system folder |
 | `full-build.sh`, `build.sh` | Base + overlay → system image → ISO |
-| `branding/make-images.py` | Draws the boot, login and installer images |
+| `branding/` | Scripts that draw the icons, boot animation, start menu and shell theme |
 | `tests/` | See below |
 
 The ISO starts on UEFI, with Secure Boot on, and on BIOS. It uses
