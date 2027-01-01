@@ -94,6 +94,7 @@ STATE_DIR="$ROOT/var/lib/periphery-focus"
 OFF_LOG="$STATE_DIR/off.log"
 STATE_FILE="$STATE_DIR/enabled"
 SNAPSHOT_FILE="$STATE_DIR/rearm.state"
+BREAK_FILE="$STATE_DIR/break.times"     # when a break started and ends, for the Focus window
 TIMER_PID_FILE="$STATE_DIR/rearm.pid"
 LOCK_FILE="$STATE_DIR/.lock"
 if [ -n "$HOSTS_OVERRIDE" ]; then
@@ -384,11 +385,14 @@ cancel_rearm() {
         kill "$(cat "$TIMER_PID_FILE")" 2>/dev/null || true
         rm -f "$TIMER_PID_FILE"
     fi
-    rm -f "$SNAPSHOT_FILE"
+    rm -f "$SNAPSHOT_FILE" "$BREAK_FILE"
 }
 
 schedule_rearm() {
-    local dur="$1"
+    local dur="$1" now unit
+    case "$dur" in *m) unit=60 ;; *h) unit=3600 ;; *d) unit=86400 ;; *) unit=1 ;; esac
+    now="$(date +%s)"
+    echo "$now $((now + 10#${dur%?} * unit))" >"$BREAK_FILE"
     if command -v systemd-run >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
         systemd-run --quiet --on-active="$dur" --unit=periphery-focus-rearm \
             --timer-property=AccuracySec=1m "$SELF_BIN" rearm
@@ -510,7 +514,7 @@ cmd_rearm() {
     else
         all_categories >"$STATE_FILE"
     fi
-    rm -f "$TIMER_PID_FILE"
+    rm -f "$TIMER_PID_FILE" "$BREAK_FILE"
     apply_blocks
     log "Focus re-enabled: $(read_enabled | tr '\n' ' ')"
 }

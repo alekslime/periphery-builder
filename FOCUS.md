@@ -64,6 +64,9 @@ sudo periphery-focus off --reason "..."  # answer the "why" up front (still wait
 periphery-focus log                 # every time it was turned off, and why
 ```
 
+The Focus window shows all of this as a ring: closed while everything is blocked,
+filling up during the minute of waiting, and running out during a break.
+
 `off --for` restores your previous category selection afterwards (systemd
 timer). Any manual `on`/`off` cancels it, and so does a restart: Focus is back
 on when the computer starts again.
