@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Focus
+GenericName=AI Blocker
+Comment=See what is blocked, and change it
+Exec=/usr/bin/periphery-focus app
+Icon=periphery-focus
+Terminal=false
+Categories=Education;Settings;
+Keywords=focus;AI;block;chatgpt;distraction;periphery;
+StartupNotify=true
+StartupWMClass=org.periphery.Focus
