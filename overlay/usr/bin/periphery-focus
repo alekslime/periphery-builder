@@ -191,7 +191,7 @@ read_category_domains() {
         line="${line%"${line##*[![:space:]]}"}"
         [ -z "$line" ] && continue
         case "$line" in \#*) continue ;; esac
-        d="$(printf '%s' "$line" | tr '[:upper:]' '[:lower:]')"
+        d="${line,,}"
         case "$d" in
             *[!a-z0-9.-]* | .* | *. | *..* | -* | *-)
                 err "skipping invalid entry '$line' in $cat.txt"
@@ -515,6 +515,18 @@ cmd_rearm() {
     log "Focus re-enabled: $(read_enabled | tr '\n' ' ')"
 }
 
+# Runs at every start. Something may have rewritten /etc/hosts (the live USB
+# does), and a break's timer does not survive a restart, so the break ends here.
+cmd_boot() {
+    need_root
+    if [ -f "$SNAPSHOT_FILE" ]; then
+        cmd_rearm
+    else
+        lock
+        apply_blocks
+    fi
+}
+
 cmd_status() {
     local enabled count hosts_state
     enabled="$(read_enabled | tr '\n' ' ')"
@@ -564,6 +576,7 @@ case "$CMD" in
     status) cmd_status ;;
     list) cmd_list "$@" ;;
     rearm) cmd_rearm ;;
+    boot) cmd_boot ;;
     help) usage ;;
     *)
         err "unknown command: $CMD"

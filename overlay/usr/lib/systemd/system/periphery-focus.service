@@ -1,0 +1,11 @@
+[Unit]
+Description=Periphery Focus: keep AI services blocked
+After=local-fs.target
+Before=network.target display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/periphery-focus --quiet boot
+
+[Install]
+WantedBy=multi-user.target
