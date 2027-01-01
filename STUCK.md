@@ -12,6 +12,8 @@ What to open instead of a chatbot. It works offline and contains no AI.
 The notebook is a plain file on your machine:
 `~/.local/share/periphery-stuck/notebook.json`.
 
+C, Python and maths are in. More subjects are easy to add.
+
 ## Adding a subject
 
 Add `overlay/usr/share/periphery-stuck/subjects/<name>.json`, no code needed.

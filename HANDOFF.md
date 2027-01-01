@@ -1,3 +1,6 @@
+> This is the log of the first, KDE-based version. Periphery now uses GNOME and a
+> scripted base; start with [README.md](README.md).
+
 ## Phase 3 — Calamares installer: launcher, boot-media, and privilege bugs
 
 **Status: ✅ Full install validated end-to-end (Welcome → Partitions → Users →
