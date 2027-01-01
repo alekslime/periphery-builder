@@ -16,3 +16,14 @@ api.codeium.com
 windsurf.com
 tabnine.com
 supermaven.com
+api.business.githubcopilot.com
+api.enterprise.githubcopilot.com
+cursor.sh
+api3.cursor.sh
+server.codeium.com
+
+# Prompt-to-app builders
+bolt.new
+v0.dev
+v0.app
+lovable.dev

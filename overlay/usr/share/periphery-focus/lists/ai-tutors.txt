@@ -8,3 +8,6 @@ coursehero.com
 brainly.com
 studocu.com
 numerade.com
+photomath.com
+gauthmath.com
+studyx.ai

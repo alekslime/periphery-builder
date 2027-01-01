@@ -18,3 +18,12 @@ you.com
 phind.com
 mistral.ai
 chat.mistral.ai
+duck.ai
+chat.com
+aistudio.google.com
+notebooklm.google.com
+chat.qwen.ai
+kimi.com
+chat.z.ai
+character.ai
+pi.ai
