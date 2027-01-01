@@ -346,3 +346,14 @@ Tested: build mode (`--root`), live mode in a bwrap sandbox (empty reason,
 interrupt, real 60s wait, timed restore via the non-systemd fallback), and the
 generated policy in Firefox 154 (5 AI pages blocked, 3 normal pages load).
 Not tested: the VS Code default, the systemd re-enable timer, a real install.
+
+## Phase 9 — I'm Stuck app
+
+**Status: implemented, 7 tests pass headless. Boot test still required.**
+
+Offline hint and notebook app (`periphery-stuck`), C first with 11 topics.
+Subjects are JSON files. Design and boot checklist: `STUCK.md`. The rootfs now
+also needs `man-db manpages manpages-dev`.
+
+Bug the tests caught: PyQt returns copies of dicts stored on list items, so
+reopening an entry saved a duplicate. Entries now stay on the Python side.
