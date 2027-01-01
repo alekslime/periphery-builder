@@ -5,10 +5,13 @@
 # Manages a marked block in /etc/hosts that resolves AI chatbot, AI code
 # assistant, AI search, and homework-mill hostnames to 0.0.0.0 / ::0.
 # Default-on for fresh installs (the build pipeline activates it into the
-# rootfs); the student can turn it off at any time. No enforcement,
+# rootfs). The student can always turn it off, but not on impulse: 'off'
+# asks for a written reason, waits a minute, and keeps a log. No password,
 # no lock-in, no packet filtering, no TLS interception.
 #
 # Lists: /usr/share/periphery-focus/lists/<category>.txt (one domain per line)
+# Pages: /usr/share/periphery-focus/pages/<category>.txt (Firefox URL patterns
+#        for AI pages inside sites that stay reachable)
 # State: /var/lib/periphery-focus/enabled (one category per line; missing = all on)
 #
 set -euo pipefail
@@ -20,6 +23,7 @@ QUIET=0
 BEGIN_MARK="# >>> periphery-focus (managed — do not edit by hand) >>>"
 END_MARK="# <<< periphery-focus <<<"
 SELF_BIN="/usr/bin/periphery-focus"
+OFF_WAIT=60
 
 usage() {
     cat <<'EOF'
@@ -33,9 +37,14 @@ Commands:
   off [CATEGORY...]     Disable categories (default: all)
   off --for DURATION    Disable everything for a while (30m, 2h), then restore
   list [CATEGORY...]    Show categories and the domains they block
+  log                   Show every time Focus was turned off, and why
+
+'off' asks why (or takes --reason TEXT), then waits 60 seconds.
+Ctrl+C during the wait keeps Focus on.
 
 Categories are files in /usr/share/periphery-focus/lists/*.txt.
-Blocking is exact hostnames in /etc/hosts (no subdomain wildcards).
+Blocking is exact hostnames in /etc/hosts (no subdomain wildcards), plus
+AI pages inside allowed sites via Firefox policy (restart Firefox to apply).
 EOF
 }
 
@@ -75,7 +84,10 @@ CMD="${1:-status}"
 if [ $# -gt 0 ]; then shift; fi
 
 LISTS_DIR="$ROOT/usr/share/periphery-focus/lists"
+PAGES_DIR="$ROOT/usr/share/periphery-focus/pages"
+POLICY_FILE="$ROOT/etc/firefox/policies/policies.json"
 STATE_DIR="$ROOT/var/lib/periphery-focus"
+OFF_LOG="$STATE_DIR/off.log"
 STATE_FILE="$STATE_DIR/enabled"
 SNAPSHOT_FILE="$STATE_DIR/rearm.state"
 TIMER_PID_FILE="$STATE_DIR/rearm.pid"
@@ -239,6 +251,73 @@ regenerate() {
     mv "$tmp" "$HOSTS_FILE"
 }
 
+# Sync the Firefox WebsiteFilter with the enabled categories. Only our own
+# patterns are added or removed; everything else in the file is preserved.
+# Never fatal: the hosts block is the main layer.
+sync_firefox() {
+    if [ -n "$HOSTS_OVERRIDE" ] || [ ! -d "$PAGES_DIR" ]; then return 0; fi
+    # shellcheck disable=SC2046
+    python3 -I - "$POLICY_FILE" "$PAGES_DIR" $(read_enabled) <<'PY' || err "could not update $POLICY_FILE"
+import json, os, sys
+from pathlib import Path
+
+policy_file, pages_dir, enabled = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
+
+def patterns(path):
+    lines = (l.strip() for l in path.read_text().splitlines())
+    return [l for l in lines if l and not l.startswith("#")]
+
+pages = {f.stem: patterns(f) for f in sorted(pages_dir.glob("*.txt"))}
+ours = {p for ps in pages.values() for p in ps}
+doc = json.loads(policy_file.read_text()) if policy_file.exists() else {}
+policies = doc.setdefault("policies", {})
+site_filter = policies.setdefault("WebsiteFilter", {})
+block = [p for p in site_filter.get("Block", []) if p not in ours]
+block += [p for c, ps in pages.items() if c in enabled for p in ps]
+if block:
+    site_filter["Block"] = block
+else:
+    site_filter.pop("Block", None)
+    if not site_filter:
+        del policies["WebsiteFilter"]
+
+policy_file.parent.mkdir(parents=True, exist_ok=True)
+tmp = policy_file.with_suffix(".tmp")
+tmp.write_text(json.dumps(doc, indent=4) + "\n")
+os.chmod(tmp, 0o644)
+os.replace(tmp, policy_file)
+PY
+}
+
+apply_blocks() {
+    regenerate
+    sync_firefox
+}
+
+# The friction in front of 'off': say why, wait, get logged. Runs before
+# the lock is taken and before anything changes, so Ctrl+C is always safe.
+pause_and_reflect() {
+    local reason="$1" what="$2" left
+    if [ -z "$reason" ]; then
+        echo "What are you stuck on, and what have you tried so far?"
+        IFS= read -r -p "> " reason || true
+    fi
+    if [[ "$reason" != *[![:space:]]* ]]; then
+        err "no reason given; Focus stays on."
+        exit 1
+    fi
+    echo "Turning off in $OFF_WAIT seconds. Ctrl+C keeps Focus on."
+    left="$OFF_WAIT"
+    while [ "$left" -gt 0 ]; do
+        if [ -t 1 ]; then printf '\r  %2ds ' "$left"; fi
+        sleep 1
+        left=$((left - 1))
+    done
+    if [ -t 1 ]; then printf '\r       \r'; fi
+    ensure_state_dir
+    printf '%s\t%s\t%s\n' "$(date '+%F %H:%M')" "$what" "${reason//[[:cntrl:]]/ }" >>"$OFF_LOG"
+}
+
 cancel_rearm() {
     if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
         systemctl stop periphery-focus-rearm.timer periphery-focus-rearm.service 2>/dev/null || true
@@ -277,14 +356,13 @@ cmd_on() {
     if is_live; then
         cancel_rearm
     fi
-    regenerate
+    apply_blocks
     log "Focus ON: $(read_enabled | tr '\n' ' ')"
 }
 
 cmd_off() {
     need_root
-    lock
-    local dur="" args=()
+    local dur="" reason="" args=()
     while [ $# -gt 0 ]; do
         case "$1" in
             --for)
@@ -295,12 +373,23 @@ cmd_off() {
                 dur="$2"
                 shift 2
                 ;;
+            --reason)
+                if [ $# -lt 2 ]; then
+                    err "--reason needs text"
+                    exit 1
+                fi
+                reason="$2"
+                shift 2
+                ;;
             *)
                 args+=("$1")
                 shift
                 ;;
         esac
     done
+    if [ "${#args[@]}" -gt 0 ]; then
+        check_categories "${args[@]}"
+    fi
     if [ -n "$dur" ]; then
         if [ "${#args[@]}" -ne 0 ]; then
             err "--for only supports a full off (no categories)"
@@ -318,24 +407,29 @@ cmd_off() {
             err "bad duration '$dur' (use like 30m, 2h, 45s)"
             exit 1
         fi
+        pause_and_reflect "$reason" "all for $dur"
+        lock
         cancel_rearm
         read_enabled >"$SNAPSHOT_FILE"
         : >"$STATE_FILE"
-        regenerate
+        apply_blocks
         log "Focus OFF for $dur."
         schedule_rearm "$dur"
         return 0
     fi
+    if is_live; then
+        pause_and_reflect "$reason" "${args[*]:-all}"
+    fi
+    lock
     if [ "${#args[@]}" -eq 0 ]; then
         : >"$STATE_FILE"
     else
-        check_categories "${args[@]}"
         read_enabled | grep -vxF -f <(printf '%s\n' "${args[@]}") | write_enabled || true
     fi
     if is_live; then
         cancel_rearm
     fi
-    regenerate
+    apply_blocks
     local remaining
     remaining="$(read_enabled | tr '\n' ' ')"
     if [ -z "$remaining" ]; then
@@ -359,7 +453,7 @@ cmd_rearm() {
         all_categories >"$STATE_FILE"
     fi
     rm -f "$TIMER_PID_FILE"
-    regenerate
+    apply_blocks
     log "Focus re-enabled: $(read_enabled | tr '\n' ' ')"
 }
 
@@ -396,7 +490,16 @@ cmd_list() {
     done
 }
 
+cmd_log() {
+    if [ -s "$OFF_LOG" ]; then
+        cat "$OFF_LOG"
+    else
+        echo "Focus has never been turned off."
+    fi
+}
+
 case "$CMD" in
+    log) cmd_log ;;
     on) cmd_on "$@" ;;
     off) cmd_off "$@" ;;
     status) cmd_status ;;
