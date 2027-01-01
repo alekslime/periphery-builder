@@ -3,5 +3,5 @@
     "name": "Periphery",
     "description": "The Periphery desktop: top bar, search, the Corner, the dock lens, daylight and a Focus tile.",
     "shell-version": ["50"],
-    "url": "https://github.com/alekslime/periphery-builder"
+    "url": "https://github.com/alekslime/Periphery"
 }
