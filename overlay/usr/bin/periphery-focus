@@ -306,6 +306,7 @@ pause_and_reflect() {
         err "no reason given; Focus stays on."
         exit 1
     fi
+    echo "The I'm Stuck app in your menu has hints and reading for this."
     echo "Turning off in $OFF_WAIT seconds. Ctrl+C keeps Focus on."
     left="$OFF_WAIT"
     while [ "$left" -gt 0 ]; do
