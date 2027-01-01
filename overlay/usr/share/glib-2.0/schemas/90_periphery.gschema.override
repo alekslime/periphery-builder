@@ -93,3 +93,13 @@ pipeline-auto-mode=false
 show-support-dialog=false
 last-extension-version=49
 last-prefs-version=49
+
+# --- Login screen ---
+[com.ubuntu.login-screen]
+background-picture-uri='file:///usr/share/backgrounds/periphery/eclipse.jpg'
+background-color='#14201B'
+background-repeat='no-repeat'
+background-size='cover'
+
+[org.gnome.login-screen]
+logo='/usr/share/pixmaps/periphery-login.png'
