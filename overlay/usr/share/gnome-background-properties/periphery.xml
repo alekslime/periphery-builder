@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Periphery Desert, all day</name>
+    <filename>/usr/share/backgrounds/periphery/desert-day.xml</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Desert at Dawn</name>
+    <filename>/usr/share/backgrounds/periphery/desert-dawn.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Desert by Day</name>
+    <filename>/usr/share/backgrounds/periphery/periphery-wallpaper-4k.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Desert, Golden Hour</name>
+    <filename>/usr/share/backgrounds/periphery/desert-golden.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Desert at Dusk</name>
+    <filename>/usr/share/backgrounds/periphery/desert-dusk.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Desert at Night</name>
+    <filename>/usr/share/backgrounds/periphery/desert-night.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Eclipse</name>
+    <filename>/usr/share/backgrounds/periphery/eclipse.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Edge</name>
+    <filename>/usr/share/backgrounds/periphery/edge.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Mars over Dunes</name>
+    <filename>/usr/share/backgrounds/periphery/mars-dunes.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Artemis Eclipse</name>
+    <filename>/usr/share/backgrounds/periphery/artemis-eclipse.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Moonrise</name>
+    <filename>/usr/share/backgrounds/periphery/moon-dunes.jpg</filename>
+    <options>zoom</options>
+    <pcolor>#17231F</pcolor>
+    <scolor>#17231F</scolor>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+</wallpapers>
