@@ -12,6 +12,7 @@
 # Lists: /usr/share/periphery-focus/lists/<category>.txt (one domain per line)
 # Pages: /usr/share/periphery-focus/pages/<category>.txt (Firefox URL patterns
 #        for AI pages inside sites that stay reachable)
+# Browsers: the same rules go into the Firefox and Chromium policies
 # State: /var/lib/periphery-focus/enabled (one category per line; missing = all on)
 #
 set -euo pipefail
@@ -19,6 +20,7 @@ set -euo pipefail
 ROOT="/"
 HOSTS_OVERRIDE=""
 QUIET=0
+FROM_APP=0
 
 BEGIN_MARK="# >>> periphery-focus (managed — do not edit by hand) >>>"
 END_MARK="# <<< periphery-focus <<<"
@@ -37,14 +39,16 @@ Commands:
   off [CATEGORY...]     Disable categories (default: all)
   off --for DURATION    Disable everything for a while (30m, 2h), then restore
   list [CATEGORY...]    Show categories and the domains they block
+  app                   Open the Focus window
   log                   Show every time Focus was turned off, and why
 
 'off' asks why (or takes --reason TEXT), then waits 60 seconds.
 Ctrl+C during the wait keeps Focus on.
 
 Categories are files in /usr/share/periphery-focus/lists/*.txt.
-Blocking is exact hostnames in /etc/hosts (no subdomain wildcards), plus
-AI pages inside allowed sites via Firefox policy (restart Firefox to apply).
+Blocking is exact hostnames in /etc/hosts, plus browser policies that cover
+every subdomain and the AI pages inside allowed sites (restart the browser to
+apply).
 EOF
 }
 
@@ -69,6 +73,7 @@ while [ $# -gt 0 ]; do
             if [ $# -lt 2 ]; then err "--hosts needs a file"; exit 1; fi
             HOSTS_OVERRIDE="$2"; shift 2 ;;
         --quiet | -q) QUIET=1; shift ;;
+        --from-app) FROM_APP=1; shift ;;
         -h | --help) usage; exit 0 ;;
         --) shift; while [ $# -gt 0 ]; do ARGS+=("$1"); shift; done ;;
         *) ARGS+=("$1"); shift ;;
@@ -85,7 +90,6 @@ if [ $# -gt 0 ]; then shift; fi
 
 LISTS_DIR="$ROOT/usr/share/periphery-focus/lists"
 PAGES_DIR="$ROOT/usr/share/periphery-focus/pages"
-POLICY_FILE="$ROOT/etc/firefox/policies/policies.json"
 STATE_DIR="$ROOT/var/lib/periphery-focus"
 OFF_LOG="$STATE_DIR/off.log"
 STATE_FILE="$STATE_DIR/enabled"
@@ -251,53 +255,94 @@ regenerate() {
     mv "$tmp" "$HOSTS_FILE"
 }
 
-# Sync the Firefox WebsiteFilter with the enabled categories. Only our own
-# patterns are added or removed; everything else in the file is preserved.
+# Put the same rules into the browsers' own policies. /etc/hosts only matches
+# exact names; the browsers also block every subdomain and the AI pages inside
+# allowed sites. Only our own entries are added or removed.
 # Never fatal: the hosts block is the main layer.
-sync_firefox() {
+sync_browsers() {
     if [ -n "$HOSTS_OVERRIDE" ] || [ ! -d "$PAGES_DIR" ]; then return 0; fi
+    local c domains
+    domains="$(mktemp)"
+    for c in $(all_categories); do
+        read_category_domains "$c" 2>/dev/null | sed "s/^/$c /"
+    done >"$domains"
     # shellcheck disable=SC2046
-    python3 -I - "$POLICY_FILE" "$PAGES_DIR" $(read_enabled) <<'PY' || err "could not update $POLICY_FILE"
-import json, os, sys
+    python3 -I - "$ROOT" "$PAGES_DIR" "$domains" $(read_enabled) <<'PY' || err "could not update the browser policies"
+import json, os, re, sys
 from pathlib import Path
 
-policy_file, pages_dir, enabled = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:]
+root, pages_dir, domains_file, enabled = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), set(sys.argv[4:])
+firefox, chromium = {}, {}      # category -> patterns
 
-def patterns(path):
-    lines = (l.strip() for l in path.read_text().splitlines())
-    return [l for l in lines if l and not l.startswith("#")]
+for line in domains_file.read_text().splitlines():
+    category, host = line.split()
+    if not host.startswith("www."):
+        firefox.setdefault(category, []).append(f"*://*.{host}/*")
+        chromium.setdefault(category, []).append(host)
+for f in sorted(pages_dir.glob("*.txt")):
+    for line in f.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        firefox.setdefault(f.stem, []).append(line)
+        host, path = re.fullmatch(r"\*://(?:www\.)?([^/]+)(/.*)", line).groups()
+        start, _, rest = path.partition("*")
+        query = rest.strip("*")
+        chromium.setdefault(f.stem, []).append(host + start.rstrip("/") + (f"?{query}" if query else ""))
 
-pages = {f.stem: patterns(f) for f in sorted(pages_dir.glob("*.txt"))}
-ours = {p for ps in pages.values() for p in ps}
+def write(path, doc):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(doc, indent=4) + "\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+policy_file = root / "etc/firefox/policies/policies.json"
+ours = {p for ps in firefox.values() for p in ps}
 doc = json.loads(policy_file.read_text()) if policy_file.exists() else {}
 policies = doc.setdefault("policies", {})
 site_filter = policies.setdefault("WebsiteFilter", {})
 block = [p for p in site_filter.get("Block", []) if p not in ours]
-block += [p for c, ps in pages.items() if c in enabled for p in ps]
+block += sorted(p for c, ps in firefox.items() if c in enabled for p in ps)
 if block:
     site_filter["Block"] = block
 else:
     site_filter.pop("Block", None)
     if not site_filter:
         del policies["WebsiteFilter"]
+write(policy_file, doc)
 
-policy_file.parent.mkdir(parents=True, exist_ok=True)
-tmp = policy_file.with_suffix(".tmp")
-tmp.write_text(json.dumps(doc, indent=4) + "\n")
-os.chmod(tmp, 0o644)
-os.replace(tmp, policy_file)
+# Chromium, Chrome, Brave, Edge and Vivaldi read the same format from different places.
+policy = {
+    "URLBlocklist": sorted(p for c, ps in chromium.items() if c in enabled for p in ps),
+    "DefaultSearchProviderEnabled": True,
+    "DefaultSearchProviderName": "DuckDuckGo (no AI)",
+    "DefaultSearchProviderSearchURL": "https://noai.duckduckgo.com/?q={searchTerms}",
+    "GenAiDefaultSettings": 2,
+    "AIModeSettings": 1,
+    "GeminiSettings": 1,
+    "BraveAIChatEnabled": False,
+    "HubsSidebarEnabled": False,
+}
+for directory in ("etc/chromium-browser", "etc/chromium", "etc/opt/chrome", "etc/brave", "etc/opt/edge"):
+    f = root / directory / "policies/managed/periphery-focus.json"
+    if enabled:
+        write(f, policy)
+    else:
+        f.unlink(missing_ok=True)
 PY
+    rm -f "$domains"
 }
 
 apply_blocks() {
     regenerate
-    sync_firefox
+    sync_browsers
 }
 
 # The friction in front of 'off': say why, wait, get logged. Runs before
 # the lock is taken and before anything changes, so Ctrl+C is always safe.
 pause_and_reflect() {
-    local reason="$1" what="$2" left
+    local reason="$1" what="$2" left word_status
     if [ -z "$reason" ]; then
         echo "What are you stuck on, and what have you tried so far?"
         IFS= read -r -p "> " reason || true
@@ -311,7 +356,19 @@ pause_and_reflect() {
     left="$OFF_WAIT"
     while [ "$left" -gt 0 ]; do
         if [ -t 1 ]; then printf '\r  %2ds ' "$left"; fi
-        sleep 1
+        if [ "$FROM_APP" -eq 1 ]; then
+            # The Focus app keeps our input open while it waits. Any line, or
+            # the app closing, means the student changed their mind.
+            echo "left $left"
+            word_status=0
+            IFS= read -r -t 1 || word_status=$?
+            if [ "$word_status" -le 128 ]; then
+                echo "cancelled"
+                exit 3
+            fi
+        else
+            sleep 1
+        fi
         left=$((left - 1))
     done
     if [ -t 1 ]; then printf '\r       \r'; fi
@@ -500,6 +557,7 @@ cmd_log() {
 }
 
 case "$CMD" in
+    app) exec python3 /usr/share/periphery-focus/periphery_focus.py ;;
     log) cmd_log ;;
     on) cmd_on "$@" ;;
     off) cmd_off "$@" ;;

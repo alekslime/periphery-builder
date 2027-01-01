@@ -18,6 +18,53 @@
             ],
             "Default": "DuckDuckGo (no AI)",
             "DefaultPrivate": "DuckDuckGo (no AI)"
+        },
+        "DNSOverHTTPS": {
+            "Enabled": false,
+            "Locked": false
+        },
+        "DontCheckDefaultBrowser": true,
+        "DisableTelemetry": true,
+        "NoDefaultBookmarks": true,
+        "FirefoxHome": {
+            "Search": true,
+            "TopSites": true,
+            "SponsoredTopSites": false,
+            "Highlights": false,
+            "Pocket": false,
+            "Stories": false,
+            "SponsoredPocket": false,
+            "SponsoredStories": false,
+            "Locked": false
+        },
+        "OverrideFirstRunPage": "",
+        "OverridePostUpdatePage": "",
+        "ExtensionSettings": {
+            "uBlock0@raymondhill.net": {
+                "installation_mode": "normal_installed",
+                "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+            }
+        },
+        "3rdparty": {
+            "Extensions": {
+                "uBlock0@raymondhill.net": {
+                    "toOverwrite": {
+                        "filterLists": [
+                            "user-filters",
+                            "ublock-filters",
+                            "ublock-badware",
+                            "ublock-privacy",
+                            "ublock-quick-fixes",
+                            "ublock-unbreak",
+                            "easylist",
+                            "easyprivacy",
+                            "urlhaus-1",
+                            "plowe-0",
+                            "fanboy-ai-suggestions"
+                        ]
+                    }
+                }
+            }
         }
     }
 }
