@@ -1,7 +1,7 @@
 {
     "uuid": "periphery@periphery-os",
     "name": "Periphery",
-    "description": "Periphery's colours on top of the other extensions, and a Focus tile in Quick Settings.",
+    "description": "The Periphery desktop: top bar, search, the Corner, the dock lens, daylight and a Focus tile.",
     "shell-version": ["50"],
     "url": "https://github.com/alekslime/periphery-builder"
 }

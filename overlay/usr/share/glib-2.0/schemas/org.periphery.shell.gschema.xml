@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.periphery.shell" path="/org/periphery/shell/">
+    <key name="toggle-search" type="as">
+      <default>['&lt;Super&gt;slash']</default>
+      <summary>Open search</summary>
+    </key>
+    <key name="toggle-corner" type="as">
+      <default>['&lt;Super&gt;F1']</default>
+      <summary>Open the Corner</summary>
+    </key>
+    <key name="follow-daylight" type="b">
+      <default>true</default>
+      <summary>Light windows by day, dark ones by night</summary>
+    </key>
+    <key name="last-daylight" type="s">
+      <default>''</default>
+      <summary>The part of the day that was last applied</summary>
+    </key>
+  </schema>
+</schemalist>
