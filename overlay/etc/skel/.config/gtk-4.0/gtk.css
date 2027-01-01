@@ -44,6 +44,9 @@
   }
 }
 
+/* The big buttons at the bottom of a window: soft corners, not pills. */
+button.pill { border-radius: 9px; padding: 8px 20px; }
+
 /* Window buttons: three dots. The sign appears when the pointer is near, so colour is never the only clue. */
 windowcontrols > button { min-width: 13px; min-height: 13px; padding: 0; margin: 0 4px; background: none; box-shadow: none; }
 windowcontrols > button > image { min-width: 13px; min-height: 13px; padding: 0; border-radius: 99px; -gtk-icon-size: 9px; color: transparent; box-shadow: none; transition: 160ms; }
