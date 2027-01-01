@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=I'm Stuck
+GenericName=Hints and Notebook
+Comment=Work through a problem with hints, reading and your own notes
+Exec=/usr/bin/periphery-stuck
+Icon=periphery-logo
+Terminal=false
+Categories=Education;
+Keywords=stuck;help;hint;learn;notebook;debug;periphery;
+StartupNotify=true

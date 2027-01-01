@@ -1,0 +1,3 @@
+#!/bin/bash
+# Launch Periphery Stuck.
+exec python3 /usr/share/periphery-stuck/periphery_stuck.py "$@"
