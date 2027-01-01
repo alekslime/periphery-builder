@@ -15,7 +15,7 @@ on takes a reason and a minute of waiting, and that's all.
 | **I'm Stuck** | Hints one at a time, never the answer, and a notebook of what solved it. C, Python and maths so far. [STUCK.md](STUCK.md) |
 | **Library** | Free books, courses and practice for 22 subjects. The Python and C manuals work offline. |
 | **Welcome** | Pick what you study and it installs the tools: 17 fields, 88 tools. [WELCOME_APP.md](WELCOME_APP.md) |
-| **The desktop** | GNOME in terminal green and sand, and a desert that follows the time of day. [BRANDING.md](BRANDING.md) |
+| **The desktop** | GNOME with plain light and dark windows, help in the corner of the screen, and a desert that follows the time of day. [BRANDING.md](BRANDING.md) |
 
 ## Build it
 
