@@ -102,7 +102,7 @@ and Moonrise.
 ## GNOME theme
 
 Base colour is the terminal green `#14201B`, with `#1A2822` windows, `#24362E`
-cards, gold `#D6A85D` and cream `#EEEADD`.
+cards, sand `#C8B08A` and cream `#EEEADD`.
 
 | Part | Path |
 |---|---|
