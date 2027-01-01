@@ -10,21 +10,22 @@ primary-color='#14201B'
 picture-uri='file:///usr/share/backgrounds/periphery/eclipse.jpg'
 
 [org.gnome.desktop.interface:ubuntu]
-color-scheme='prefer-dark'
+color-scheme='prefer-light'
 accent-color='green'
-gtk-theme='Yaru-dark'
+gtk-theme='Yaru-sage'
+font-name='Adwaita Sans 11'
+document-font-name='Adwaita Sans 11'
+clock-show-weekday=true
 icon-theme='Periphery'
 monospace-font-name='JetBrains Mono 11'
 
 [org.gnome.desktop.wm.preferences:ubuntu]
-button-layout=':minimize,close'
+button-layout='close,minimize,maximize:'
+titlebar-font='Adwaita Sans Bold 11'
 
 [org.gnome.shell:ubuntu]
-enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'blur-my-shell@aunetx', 'burn-my-windows@schneegans.github.com', 'periphery@periphery-os']
-favorite-apps=['firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.TextEditor.desktop', 'periphery-stuck.desktop', 'periphery-library.desktop', 'org.gnome.Papers.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Settings.desktop']
-
-[org.gnome.shell.extensions.user-theme]
-name='Periphery'
+enabled-extensions=['blur-my-shell@aunetx', 'burn-my-windows@schneegans.github.com', 'periphery@periphery-os']
+favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'periphery-library.desktop', 'periphery-stuck.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calendar.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Papers.desktop', 'periphery-focus.desktop', 'org.gnome.Settings.desktop']
 
 [org.gnome.shell.extensions.ding:ubuntu]
 show-home=false
@@ -32,9 +33,7 @@ show-home=false
 [org.gnome.shell.extensions.dash-to-dock:ubuntu]
 dock-position='BOTTOM'
 extend-height=false
-dock-fixed=false
-intellihide=true
-intellihide-mode='FOCUS_APPLICATION_WINDOWS'
+dock-fixed=true
 dash-max-icon-size=52
 show-trash=false
 show-mounts=false
@@ -44,8 +43,8 @@ apply-custom-theme=false
 transparency-mode='DEFAULT'
 running-indicator-style='DOTS'
 custom-theme-customize-running-dots=true
-custom-theme-running-dots-color='#C8B08A'
-custom-theme-running-dots-border-color='#C8B08A'
+custom-theme-running-dots-color='#F5F5F7'
+custom-theme-running-dots-border-color='#F5F5F7'
 
 [org.gnome.Ptyxis]
 default-columns=96
@@ -54,20 +53,25 @@ default-rows=28
 [org.gnome.Ptyxis.Profile]
 palette='periphery'
 
-# --- Blur my Shell: frosted green glass for menus, dock, overview and dialogs.
-# The top bar keeps its floating pills, so the bar itself is not blurred.
+# --- Blur my Shell: the top bar, dock and overview let the desert through.
 [org.gnome.shell.extensions.blur-my-shell]
 # The first three are ours; the rest are the extension's own presets, which it expects to find.
-pipelines={'pipeline_default': {'name': <'Periphery'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_blur'>, 'params': <{'unscaled_radius': <48>, 'brightness': <0.75>}>}>, <{'type': <'color'>, 'id': <'effect_periphery_tint'>, 'params': <{'color': <(0.078, 0.125, 0.106, 0.74)>}>}>]>}, 'pipeline_overview': {'name': <'Periphery overview'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_over_blur'>, 'params': <{'unscaled_radius': <60>, 'brightness': <0.55000000000000004>}>}>, <{'type': <'color'>, 'id': <'effect_periphery_over_tint'>, 'params': <{'color': <(0.078, 0.125, 0.106, 0.38)>}>}>]>}, 'pipeline_backdrop': {'name': <'Periphery backdrop'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_back_blur'>, 'params': <{'unscaled_radius': <12>, 'brightness': <0.69999999999999996>}>}>]>}, 'pipeline_default_light': {'name': <'Default (Light mode)'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_default_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <1>}>}>, <{'type': <'color'>, 'id': <'effect_default_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.5)>, 'blend_mode': <0>}>}>]>}, 'pipeline_dock': {'name': <'Dock'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_dock_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_dock_color'>, 'params': <{'color': <(0.12, 0.12, 0.13, 0.5)>}>}>]>}, 'pipeline_dock_light': {'name': <'Dock (Light mode)'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_dock_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <1>}>}>, <{'type': <'color'>, 'id': <'effect_dock_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.65000000000000002)>}>}>]>}, 'pipeline_liquid_glass': {'name': <'Liquid Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_liquid_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'refraction'>, 'id': <'effect_liquid_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_liquid_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_vapor_glass': {'name': <'Vapor Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_vapor_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'wave'>, 'id': <'effect_vapor_glass_wave'>}>, <{'type': <'refraction'>, 'id': <'effect_vapor_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_vapor_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_classic_light_background': {'name': <'Classic Light Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.25)>, 'blend_mode': <17>}>}>]>}, 'pipeline_classic_dark_background': {'name': <'Classic Dark Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_dark_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_dark_color'>, 'params': <{'color': <(0.40000000000000002, 0.40000000000000002, 0.40000000000000002, 0.34999999999999998)>, 'blend_mode': <17>}>}>]>}}
+pipelines={'pipeline_default': {'name': <'Periphery'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_blur'>, 'params': <{'unscaled_radius': <44>, 'brightness': <1.0>}>}>, <{'type': <'color'>, 'id': <'effect_periphery_tint'>, 'params': <{'color': <(0.5, 0.5, 0.5, 0.0)>}>}>]>}, 'pipeline_overview': {'name': <'Periphery overview'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_over_blur'>, 'params': <{'unscaled_radius': <60>, 'brightness': <0.78>}>}>, <{'type': <'color'>, 'id': <'effect_periphery_over_tint'>, 'params': <{'color': <(0.0, 0.0, 0.0, 0.16)>}>}>]>}, 'pipeline_backdrop': {'name': <'Periphery backdrop'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_periphery_back_blur'>, 'params': <{'unscaled_radius': <12>, 'brightness': <0.69999999999999996>}>}>]>}, 'pipeline_default_light': {'name': <'Default (Light mode)'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_default_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <1>}>}>, <{'type': <'color'>, 'id': <'effect_default_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.5)>, 'blend_mode': <0>}>}>]>}, 'pipeline_dock': {'name': <'Dock'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_dock_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_dock_color'>, 'params': <{'color': <(0.12, 0.12, 0.13, 0.5)>}>}>]>}, 'pipeline_dock_light': {'name': <'Dock (Light mode)'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_dock_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <1>}>}>, <{'type': <'color'>, 'id': <'effect_dock_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.65000000000000002)>}>}>]>}, 'pipeline_liquid_glass': {'name': <'Liquid Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_liquid_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'refraction'>, 'id': <'effect_liquid_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_liquid_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_vapor_glass': {'name': <'Vapor Glass'>, 'effects': <[<{'type': <'luminosity'>, 'id': <'effect_vapor_glass_luminosity'>, 'params': <{'saturation_multiplicator': <1.1000000000000001>}>}>, <{'type': <'wave'>, 'id': <'effect_vapor_glass_wave'>}>, <{'type': <'refraction'>, 'id': <'effect_vapor_glass_refraction'>, 'params': <{'tint': <0>}>}>, <{'type': <'noise'>, 'id': <'effect_vapor_glass_noise'>, 'params': <{'noise': <0.10000000000000001>}>}>]>}, 'pipeline_classic_light_background': {'name': <'Classic Light Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_light_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_light_color'>, 'params': <{'color': <(1.0, 1.0, 1.0, 0.25)>, 'blend_mode': <17>}>}>]>}, 'pipeline_classic_dark_background': {'name': <'Classic Dark Background'>, 'effects': <[<{'type': <'dual_kawase_blur'>, 'id': <'effect_classic_dark_blur'>, 'params': <{'unscaled_radius': <30>, 'brightness': <0.59999999999999998>}>}>, <{'type': <'color'>, 'id': <'effect_classic_dark_color'>, 'params': <{'color': <(0.40000000000000002, 0.40000000000000002, 0.40000000000000002, 0.34999999999999998)>, 'blend_mode': <17>}>}>]>}}
 
 [org.gnome.shell.extensions.blur-my-shell.panel]
-blur=false
+blur=true
+pipeline='pipeline_default'
+pipeline-auto-mode=false
+static-blur=true
+override-background=false
 
 [org.gnome.shell.extensions.blur-my-shell.overview]
+style-components=2
 pipeline='pipeline_overview'
 pipeline-auto-mode=false
 
 [org.gnome.shell.extensions.blur-my-shell.appfolder]
+style-dialogs=2
 pipeline-auto-mode=false
 
 [org.gnome.shell.extensions.blur-my-shell.dash-to-dock]
@@ -84,8 +88,7 @@ pipeline='pipeline_overview'
 pipeline-auto-mode=false
 
 [org.gnome.shell.extensions.blur-my-shell.popup]
-pipeline='pipeline_default'
-pipeline-auto-mode=false
+blur=false
 
 # --- Burn My Windows: the Focus effect itself is set in
 # /etc/skel/.config/burn-my-windows/profiles/periphery.conf
@@ -106,3 +109,7 @@ logo='/usr/share/pixmaps/periphery-login.png'
 
 [org.gnome.desktop.interface:GNOME-Greeter]
 accent-color='green'
+
+# Super+F1 opens the Corner, so GNOME must not take it for its own help.
+[org.gnome.settings-daemon.plugins.media-keys]
+help=['']

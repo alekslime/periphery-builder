@@ -1,0 +1,6 @@
+# Periphery starts the installer from periphery-installer.desktop, so hide the second icon.
+[Desktop Entry]
+Type=Application
+Name=Install System
+Exec=calamares
+NoDisplay=true

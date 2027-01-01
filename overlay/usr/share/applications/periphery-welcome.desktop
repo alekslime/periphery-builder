@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Periphery Welcome
+Name=Welcome
 GenericName=Student Tools
 Comment=Pick what you study and install the tools for it
 Exec=/usr/bin/periphery-welcome
