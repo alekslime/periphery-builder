@@ -1,69 +1,248 @@
-// Periphery boot splash: the logo, with its dot slowly travelling around.
+// Periphery's boot screen. A dot leaves the centre, weaves the logo, lands in its
+// place at the edge, and then circles until the computer is ready.
+//
+// It is a handful of small pictures (branding/make-boot-images.py) that move with the
+// clock: a slow computer shows fewer frames, never a slower animation.
 
-Window.SetBackgroundTopColor(0.078, 0.125, 0.106);
-Window.SetBackgroundBottomColor(0.055, 0.090, 0.075);
+Window.SetBackgroundTopColor(0.043, 0.043, 0.051);
+Window.SetBackgroundBottomColor(0.043, 0.043, 0.051);
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() * 0.44;
 
-centre_x = Window.GetX() + Window.GetWidth() / 2;
-centre_y = Window.GetY() + Window.GetHeight() * 0.42;
+// Same numbers as in make-boot-images.py
+R = 66;  RING = 104;  TRAIL = 16;  SHOCKS = 12;  THREADS = 9;
+LOGO_X = 29.1;  LOGO_Y = -25.6;       // where the dot rests in the logo
+WOVEN = 1.95;                         // the disc is there
+REST = 2.45;                          // the dot has landed
+PI = Math.Pi;
 
-fun place(image, x, y, z) {
-  local.sprite = Sprite(image);
-  local.sprite.SetPosition(x - image.GetWidth() / 2, y - image.GetHeight() / 2, z);
-  return local.sprite;
+fun sprite(name, z) {
+  local.s;
+  s.image = Image(name);
+  s.sprite = Sprite(s.image);
+  s.w = s.image.GetWidth() / 2;
+  s.h = s.image.GetHeight() / 2;
+  s.sprite.SetPosition(cx - s.w, cy - s.h, z);
+  s.sprite.SetOpacity(0);
+  return s;
+}
+fun move(s, x, y) {
+  s.sprite.SetX(cx + x - s.w);
+  s.sprite.SetY(cy + y - s.h);
+}
+fun ease(from, to, t) {
+  local.x = Math.Clamp((t - from) / (to - from), 0, 1);
+  return x * x * (3 - 2 * x);
 }
 
-disc = place(Image("disc.png"), centre_x, centre_y, 1);
-dot.image = Image("dot.png");
-dot.sprite = place(dot.image, centre_x, centre_y, 2);
-word = place(Image("logo.png"), centre_x, centre_y + 118, 1);
+disc = sprite("disc.png", 10);
+flash = sprite("flash.png", 11);
+light = sprite("light.png", 12);
+ring = sprite("ring.png", 4);
+dot = sprite("dot.png", 30);
+for (i = 0; i < TRAIL; i++) trail[i] = sprite("trail-" + i + ".png", 29 - i * 0.1);
+for (i = 0; i < THREADS; i++) {
+  thread[i] = sprite("thread-" + i + ".png", 13);
+  // When the dot has done i + 1 half turns: 0.4 u + 1.3 u u = (i + 1) / 2
+  thread[i].done = 0.25 + (Math.Sqrt(0.16 + 2.6 * (i + 1)) - 0.4) / 2.6;
+}
+for (i = 0; i < SHOCKS; i++) shock[i] = Image("shock-" + i + ".png");
+wave.sprite = Sprite();
+wave.shown = -1;
+GRAINS = 16;
+for (i = 0; i < GRAINS; i++) {
+  grain[i] = sprite("sand.png", 9);
+  grain[i].angle = (i + Math.Random() * 0.8) * 2 * PI / GRAINS;
+  grain[i].reach = 45 + Math.Random() * 95;
+}
 
-// The dot rests up and to the right, as in the logo, and starts from there.
-distance = 38.8;
-angle = -0.7206;
-time = 0;
+// ---- Where the dot is at a moment. Sets px, py and pz; pz below 0 is behind the disc. ----
+lift = 3.0;           // when it starts to circle
+still = 0;            // 1 while a password is asked for: the dot stays in the logo
+open = 0;             // 1 when the circle has turned to face us, near the end of the start
+
+fun place_dot(t) {
+  if (t < REST) {
+    local.u = Math.Max(0, t - 0.25);
+    local.a = 2 * PI * (0.4 * u + 1.3 * u * u);
+    local.rad = R * ease(0.2, 1.3, t);
+    local.tilt = 1.15 + 2.6 * t;
+    local.roll = 1.9 * t;
+    local.x = Math.Cos(a) * rad;
+    local.y = Math.Sin(a) * rad;
+    global.pz = y * Math.Sin(tilt);
+    y = y * Math.Cos(tilt);
+    local.m = ease(1.8, REST, t);
+    global.px = (x * Math.Cos(roll) - y * Math.Sin(roll)) * (1 - m) + LOGO_X * m;
+    global.py = (x * Math.Sin(roll) + y * Math.Cos(roll)) * (1 - m) + LOGO_Y * m;
+    if (m > 0.3) global.pz = 1;
+    return;
+  }
+  global.px = LOGO_X;
+  global.py = LOGO_Y;
+  global.pz = 1;
+  local.n = ease(lift, lift + 0.9, t) * (1 - still);
+  if (n <= 0) {
+    // A small step back before it takes off.
+    local.b = ease(lift - 0.35, lift, t) * 5 * (1 - still);
+    global.px += b;
+    global.py -= b * 0.9;
+    return;
+  }
+  // One turn in 2.4 seconds, a little faster at the front.
+  local.w = (t - lift) * 2.618;
+  local.a = -0.72 + w + 0.28 * Math.Sin(w);
+  local.tilt = 1.2 * (1 - open);
+  local.roll = (-0.4 + 0.3 * Math.Sin(0.45 * (t - lift))) * (1 - open);
+  local.x = Math.Cos(a) * RING;
+  local.y = Math.Sin(a) * RING;
+  local.z = y * Math.Sin(tilt);
+  y = y * Math.Cos(tilt);
+  global.px = LOGO_X * (1 - n) + (x * Math.Cos(roll) - y * Math.Sin(roll)) * n + 5 * (1 - n);
+  global.py = LOGO_Y * (1 - n) + (x * Math.Sin(roll) + y * Math.Cos(roll)) * n - 4.5 * (1 - n);
+  if (n > 0.6) global.pz = z;
+}
+
+// ---- The clock ----
+now = 0;
+RATE = 50;
+Plymouth.SetRefreshRate(RATE);
+real.start = -1;
+nearly = 0;
+
+fun progress(seconds, part) {
+  if (real.start < 0 || still) real.start = seconds - now;
+  // Catch up when frames were skipped, but never jump past the whole opening after a long pause.
+  local.behind = seconds - real.start - now;
+  if (behind > 0.5) real.start += behind - 0.04;
+  else if (behind > 0.03) global.now += behind;
+  if (part > 0.85 && now > lift + 1.2) global.nearly = 1;
+}
+Plymouth.SetBootProgressFunction(progress);
 
 fun refresh() {
-  // 50 frames a second; one turn takes about six seconds, easing in from rest.
-  speed = time / 60;
-  if (speed > 1) speed = 1;
-  time++;
-  angle += 0.021 * speed;
-  dot.sprite.SetX(centre_x + Math.Cos(angle) * distance - dot.image.GetWidth() / 2);
-  dot.sprite.SetY(centre_y + Math.Sin(angle) * distance - dot.image.GetHeight() / 2);
+  if (!still || now < 4.1) global.now += 1 / RATE;
+  local.t = now;
+  if (nearly && !still) global.open = Math.Min(1, open + 0.9 / RATE);
+  ring.sprite.SetOpacity(ease(0.35, 1, open) * (1 - still));
+
+  if (still && settled) return;       // nothing moves while the password is typed
+  global.settled = still && t > 4;
+  place_dot(t);
+  move(dot, px, py);
+  dot.sprite.SetOpacity(ease(0.05, 0.35, t));
+  if (pz < 0) dot.sprite.SetZ(6);
+  else dot.sprite.SetZ(30);
+
+  // The light it throws on the disc while it passes in front.
+  local.lit = 0;
+  if (t > lift && pz > 0 && !still) lit = ease(0, 60, pz) * (1 - open);
+  light.sprite.SetOpacity(lit);
+  if (lit > 0) {
+    local.far = Math.Sqrt(px * px + py * py);
+    local.k = Math.Min(1, 26 / Math.Max(far, 1));
+    move(light, px * k, py * k);
+  }
+
+  // Its blur: the places it has just been, smaller and fainter with age.
+  // Closer together in time when the dot is fast, so the blur never breaks up into balls.
+  local.gap = 0.011 + 0.009 * ease(lift, lift + 0.6, t);
+  if (t < REST) gap = Math.Min(gap, 0.027 / (0.4 + 2.6 * Math.Max(0, t - 0.25)));
+  local.seen = ease(0.3, 0.6, t);
+  for (local.i = 0; i < TRAIL; i++) {
+    place_dot(t - (i + 1) * gap);
+    move(trail[i], px, py);
+    if (pz < 0) trail[i].sprite.SetZ(5 - i * 0.05);
+    else trail[i].sprite.SetZ(28 - i * 0.05);
+    trail[i].sprite.SetOpacity(seen);
+  }
+
+  if (t > 4 && opened) return;
+  opening(t);
+  if (t > 4) global.opened = 1;
+}
+opened = 0;
+settled = 0;
+
+// ---- The first seconds: threads, disc, flash, wave and sand ----
+fun opening(t) {
+  local.fade = 1 - ease(WOVEN, WOVEN + 0.35, t);
+  for (local.i = 0; i < THREADS; i++) {
+    local.old = t - thread[i].done;
+    thread[i].sprite.SetOpacity(ease(-0.10, 0.02, old) * (1 - 0.45 * ease(0.1, 1.1, old)) * fade);
+  }
+  disc.sprite.SetOpacity(0.35 * ease(1.2, 1.8, t) + 0.65 * ease(1.8, WOVEN, t));
+  flash.sprite.SetOpacity(ease(WOVEN - 0.1, WOVEN, t) * (1 - ease(WOVEN, WOVEN + 0.5, t)));
+
+  local.step = -1;
+  if (t > WOVEN) step = Math.Int((t - WOVEN) * 20);
+  if (step >= SHOCKS) step = -1;
+  if (step != wave.shown) {
+    wave.shown = step;
+    if (step < 0) wave.sprite.SetOpacity(0);
+    else {
+      wave.sprite.SetImage(shock[step]);
+      wave.sprite.SetPosition(cx - shock[step].GetWidth() / 2, cy - shock[step].GetHeight() / 2, 3);
+      wave.sprite.SetOpacity(1);
+    }
+  }
+  local.age = t - WOVEN;
+  for (local.i = 0; i < GRAINS; i++) {
+    if (age > 0 && age < 1.2) {
+      local.left = 1 - age / 1.2;
+      local.d = R + grain[i].reach * (1 - left * left * left);
+      local.a = grain[i].angle + 0.35 * (1 - left * left);
+      move(grain[i], Math.Cos(a) * d, Math.Sin(a) * d);
+      grain[i].sprite.SetOpacity(left);
+    }
+    else grain[i].sprite.SetOpacity(0);
+  }
 }
 Plymouth.SetRefreshFunction(refresh);
 
 // ---- Password for an encrypted disk ----
-entry_y = centre_y + 230;
-entry.image = Image("entry.png");
+// Made here and not in the function: what a function makes is gone when it ends.
+box_y = R + 100;
+entry = sprite("entry.png", 40);
+title = sprite("prompt.png", 40);
+move(entry, 0, box_y);
+move(title, 0, box_y - 46);
 bullet_image = Image("bullet.png");
+dots = [];
 
 fun show_password(prompt, bullets) {
-  entry.sprite = place(entry.image, centre_x, entry_y, 3);
-  entry.prompt = place(Image.Text("Password to unlock this computer", 0.945, 0.933, 0.894, 1, "Ubuntu 13"),
-                       centre_x, entry_y - 46, 3);
-  entry.bullets = [];
-  shown = bullets;
-  if (shown > 18) shown = 18;
-  for (i = 0; i < shown; i++)
-    entry.bullets[i] = place(bullet_image, centre_x + (i - (shown - 1) / 2) * 15, entry_y, 4);
+  global.still = 1;
+  if (now < REST) global.now = REST;
+  entry.sprite.SetOpacity(1);
+  title.sprite.SetOpacity(1);
+  global.dots = [];
+  local.shown = Math.Min(bullets, 18);
+  for (local.i = 0; i < shown; i++) {
+    dots[i] = Sprite(bullet_image);
+    dots[i].SetPosition(cx + (i - (shown - 1) / 2) * 15 - 5, cy + box_y - 5, 41);
+  }
 }
 Plymouth.SetDisplayPasswordFunction(show_password);
 
 fun show_normal() {
-  entry.sprite = NULL;
-  entry.prompt = NULL;
-  entry.bullets = NULL;
+  if (!still) return;
+  global.still = 0;
+  global.settled = 0;
+  global.lift = now + 0.4;
+  entry.sprite.SetOpacity(0);
+  title.sprite.SetOpacity(0);
+  global.dots = [];
 }
 Plymouth.SetDisplayNormalFunction(show_normal);
 
 // ---- Messages, such as a disk check ----
 fun show_message(text) {
-  message = place(Image.Text(text, 0.78, 0.69, 0.54, 1, "Ubuntu 11"),
-                  centre_x, Window.GetY() + Window.GetHeight() * 0.9, 3);
+  local.image = Image.Text(text, 0.65, 0.65, 0.67, 1, "Sans 11");
+  global.message = Sprite(image);
+  message.SetPosition(cx - image.GetWidth() / 2, Window.GetY() + Window.GetHeight() * 0.9, 40);
 }
 fun hide_message(text) {
-  message = NULL;
+  global.message = NULL;
 }
 Plymouth.SetMessageFunction(show_message);
 Plymouth.SetHideMessageFunction(hide_message);
