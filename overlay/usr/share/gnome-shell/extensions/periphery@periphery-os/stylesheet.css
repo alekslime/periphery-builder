@@ -7,3 +7,4 @@
 .slider { -barlevel-active-background-color: #C8B08A !important; }
 .show-apps-icon, .show-apps .show-apps-icon, .show-apps .overview-icon .show-apps-icon { color: #4A7A68 !important; warning-color: #F1EEE4 !important; }
 .modal-dialog-button:default, .button:default { background-color: #C8B08A !important; color: #14201B !important; }
+StEntry:focus, .prompt-dialog .prompt-dialog-password-entry:focus, .unlock-dialog StEntry:focus, .search-entry:focus { border-color: #C8B08A !important; box-shadow: inset 0 0 0 2px #C8B08A !important; }

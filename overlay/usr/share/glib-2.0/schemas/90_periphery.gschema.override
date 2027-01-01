@@ -103,3 +103,6 @@ background-size='cover'
 
 [org.gnome.login-screen]
 logo='/usr/share/pixmaps/periphery-login.png'
+
+[org.gnome.desktop.interface:GNOME-Greeter]
+accent-color='green'
