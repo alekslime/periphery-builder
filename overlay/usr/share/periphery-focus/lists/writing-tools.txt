@@ -1,0 +1,8 @@
+# Periphery Focus — AI writing, paraphrasing and translation tools.
+# Its own category so a student writing in a second language can allow
+# these without also unblocking chatbots.
+
+grammarly.com
+app.grammarly.com
+quillbot.com
+deepl.com
