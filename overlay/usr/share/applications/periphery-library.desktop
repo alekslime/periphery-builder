@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Library
+GenericName=Learning Materials
+Comment=Free books, courses and practice for every subject
+Exec=/usr/bin/periphery-library
+Icon=periphery-library
+Terminal=false
+Categories=Education;
+Keywords=books;courses;tutorials;learn;study;practice;documentation;periphery;
+StartupNotify=true
+StartupWMClass=org.periphery.Library
