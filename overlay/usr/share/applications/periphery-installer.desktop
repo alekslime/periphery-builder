@@ -9,3 +9,4 @@ Terminal=false
 Categories=System;Settings;
 Keywords=installer;calamares;system;periphery;
 StartupNotify=true
+StartupWMClass=calamares

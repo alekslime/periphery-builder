@@ -7,7 +7,7 @@ componentName:  periphery
 welcomeStyleCalamares:   false
 welcomeExpandingLogo:   false
 
-windowExpanding:    normal
+windowExpanding:    noexpand
 windowSize: 940px,640px
 windowPlacement: center
 
