@@ -1,0 +1,36 @@
+# Periphery's start menu. The fonts are made from Ubuntu's by full-build.sh.
+title-text: ""
+desktop-color: "#14201B"
+terminal-font: "Ubuntu Regular 16"
+
++ image {
+    left = 50%-56
+    top = 16%
+    width = 112
+    height = 112
+    file = "logo.png"
+}
++ boot_menu {
+    left = 50%-260
+    top = 16%+160
+    width = 520
+    height = 45%
+    item_font = "Ubuntu Regular 18"
+    item_color = "#F1EEE4"
+    selected_item_color = "#14201B"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 26
+    item_padding = 10
+    item_spacing = 18
+    scrollbar = false
+}
++ label {
+    id = "__timeout__"
+    left = 0
+    top = 92%
+    width = 100%
+    align = "center"
+    color = "#9DB0A6"
+    font = "Ubuntu Regular 16"
+    text = "Starting in %d seconds"
+}
