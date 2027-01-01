@@ -330,3 +330,19 @@ Firefox `about:policies`, wallpaper picker with the new dark set.
 ### Pending at time of writing (uncommitted)
 Phase 7 fixes (os-release, README deps, desc URLs, dark wallpapers) plus
 this log entry itself — all in the worktree, ready to commit and push.
+
+## Phase 8 — Focus gaps closed, friction on `off`
+
+**Status: implemented and tested off-image. Boot test still required.**
+
+- Default search moved to `noai.duckduckgo.com`: plain DuckDuckGo ships Duck.ai
+  and AI answers.
+- Lists grew from 4 to 7 categories (113 hostnames incl. `www.`).
+- New page-level blocks through Firefox `WebsiteFilter`, synced with on/off.
+- `off` now needs a reason, waits 60 seconds, and is logged.
+- VS Code AI features off by default via `/etc/skel`.
+
+Tested: build mode (`--root`), live mode in a bwrap sandbox (empty reason,
+interrupt, real 60s wait, timed restore via the non-systemd fallback), and the
+generated policy in Firefox 154 (5 AI pages blocked, 3 normal pages load).
+Not tested: the VS Code default, the systemd re-enable timer, a real install.
