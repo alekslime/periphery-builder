@@ -1,0 +1,39 @@
+# title: Image, video and music generators
+# about: Midjourney, Suno, Runway and others
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
+
+artbreeder.com
+clipdrop.co
+craiyon.com
+dreamina.capcut.com
+dreamstudio.ai
+elevenlabs.io
+firefly.adobe.com
+hailuoai.video
+heygen.com
+higgsfield.ai
+ideogram.ai
+invideo.ai
+klingai.com
+krea.ai
+leonardo.ai
+lexica.art
+lumalabs.ai
+midjourney.com
+nightcafe.studio
+openart.ai
+photoroom.com
+pika.art
+playground.com
+recraft.ai
+runwayml.com
+seaart.ai
+stability.ai
+starryai.com
+suno.ai
+suno.com
+synthesia.io
+tensor.art
+udio.com

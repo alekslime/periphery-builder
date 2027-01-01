@@ -1,11 +1,28 @@
-# Periphery Focus — AI-first search engines.
-# (Google AI Overviews can't be DNS-blocked without breaking Google
-# itself, so the Firefox default-search policy handles that side —
-# see overlay/etc/firefox/policies/policies.json.)
+# title: AI search
+# about: Search engines that write the answer for you
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
+#
+# Google's AI answers can't be blocked by name without blocking Google. Firefox
+# hides them with a filter list, and the default search has no AI at all.
 
-perplexity.ai
-you.com
-phind.com
 andisearch.com
-komo.ai
+bagoodex.io
+consensus.app
+devv.ai
+elicit.com
+elicit.org
 exa.ai
+felo.ai
+globe.engineer
+iask.ai
+komo.ai
+metaso.cn
+morphic.sh
+openevidence.com
+phind.com
+scispace.com
+thinkany.ai
+typeset.io
+undermind.ai

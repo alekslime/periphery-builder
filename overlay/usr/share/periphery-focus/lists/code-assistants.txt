@@ -1,29 +1,77 @@
-# Periphery Focus — AI coding assistants (service endpoints only).
-# github.com, gitlab.com, and friends stay reachable: only the
-# assistant APIs and AI-editor backends are blocked.
-# NOTE: exact hostnames only — api.example.com must be listed
-# separately from example.com.
+# title: Code assistants
+# about: Copilot, Cursor and tools that write code
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
+#
+# GitHub, GitLab and the editors themselves stay open. Only the assistants
+# behind them are blocked.
 
-api.githubcopilot.com
-proxy.githubcopilot.com
-api.individual.githubcopilot.com
-proxy.individual.githubcopilot.com
-copilot-proxy.githubusercontent.com
-cursor.com
-api2.cursor.sh
-codeium.com
-api.codeium.com
-windsurf.com
-tabnine.com
-supermaven.com
+aider.chat
+ampcode.com
+antigravity.google
+anything.com
 api.business.githubcopilot.com
+api.codeium.com
 api.enterprise.githubcopilot.com
-cursor.sh
+api.githubcopilot.com
+api.individual.githubcopilot.com
+api.jetbrains.ai
+api.tabnine.com
+api2.cursor.sh
 api3.cursor.sh
-server.codeium.com
-
-# Prompt-to-app builders
+api4.cursor.sh
+app.devin.ai
+askcodi.com
+augmentcode.com
+base44.com
+bito.ai
 bolt.new
-v0.dev
-v0.app
+cline.bot
+cloudcode-pa.googleapis.com
+codeassist.google
+codeconvert.ai
+codegpt.co
+codeium.com
+coderabbit.ai
+codewhisperer.us-east-1.amazonaws.com
+codium.ai
+cognition.ai
+continue.dev
+copilot-proxy.githubusercontent.com
+copilot-telemetry.githubusercontent.com
+create.xyz
+cursor.com
+cursor.sh
+devin.ai
+emergent.sh
+factory.ai
+githubcopilot.com
+jetbrains.ai
+kilo.ai
+kilocode.ai
+kiro.dev
+lovable.app
 lovable.dev
+opencode.ai
+origin-tracker.githubusercontent.com
+pieces.app
+proxy.business.githubcopilot.com
+proxy.enterprise.githubcopilot.com
+proxy.individual.githubcopilot.com
+q.us-east-1.amazonaws.com
+qodo.ai
+replit.ai
+roocode.com
+rork.com
+server.codeium.com
+softgen.ai
+supermaven.com
+tabnine.com
+tempo.new
+trae.ai
+v0.app
+v0.dev
+warp.dev
+windsurf.com
+zzzcode.ai

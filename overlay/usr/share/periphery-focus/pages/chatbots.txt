@@ -1,7 +1,13 @@
-# AI pages inside sites that stay reachable. Firefox match patterns,
-# applied through the WebsiteFilter policy. Same category names as lists/.
+# AI pages inside sites that stay reachable. Firefox match patterns; the same
+# file is translated for Chromium. Category names are the same as in lists/.
 
 *://duckduckgo.com/*ia=chat*
 *://www.bing.com/chat*
 *://x.com/i/grok*
 *://huggingface.co/chat*
+*://www.canva.com/ai*
+*://www.notion.so/ai*
+*://www.notion.com/product/ai*
+*://www.khanacademy.org/khan-labs*
+*://stackoverflow.com/ai-assist*
+*://stackoverflow.ai/*

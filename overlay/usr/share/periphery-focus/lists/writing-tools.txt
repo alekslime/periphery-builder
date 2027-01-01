@@ -1,8 +1,53 @@
-# Periphery Focus — AI writing, paraphrasing and translation tools.
-# Its own category so a student writing in a second language can allow
-# these without also unblocking chatbots.
+# title: Writing tools
+# about: Rewriting, essay writing and translation
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
+#
+# Its own category, so a student writing in a second language can allow these
+# without also allowing chatbots.
 
-grammarly.com
+anyword.com
 app.grammarly.com
-quillbot.com
+beautiful.ai
+bypassgpt.ai
+charley.ai
+copy.ai
+decktopus.com
 deepl.com
+essaygenius.ai
+gamma.app
+grammarly.com
+humanizeai.pro
+hyperwriteai.com
+jasper.ai
+jenni.ai
+justdone.ai
+justdone.com
+myessaywriter.ai
+paperpal.com
+paraphraser.io
+paraphrasingtool.ai
+perfectessaywriter.ai
+quillbot.com
+rytr.me
+samwell.ai
+simplified.com
+slidesai.io
+spinbot.com
+stealthwriter.ai
+sudowrite.com
+textcortex.com
+textero.ai
+textero.io
+the-good-ai.com
+tome.app
+trinka.ai
+undetectable.ai
+wepik.com
+wordtune.com
+writefull.com
+writehuman.ai
+writesonic.com
+x.writefull.com
+yomu.ai

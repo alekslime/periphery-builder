@@ -1,13 +1,58 @@
-# Periphery Focus — homework-answer mills and AI tutor products.
-# Deliberately NOT blocked: docs, forums, package registries, video
-# tutorials, flashcards, and reference sites — research, not answer
-# vending. See FOCUS.md for the rationale.
+# title: Homework solvers
+# about: Sites that do the exercise for you
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
+#
+# Left open on purpose: documentation, forums, videos, flashcards and
+# calculators such as WolframAlpha. They help you do the work.
 
-chegg.com
-coursehero.com
+anara.com
+answerai.pro
+askfred.ai
+asksia.ai
+bartleby.com
 brainly.com
-studocu.com
+caktus.ai
+caktusai.com
+chegg.com
+coconote.app
+coursehero.com
+edubrain.ai
+gauthmath.com
+homeworkai.ai
+homeworkify.com
+jungleai.com
+khanmigo.ai
+math-gpt.org
+mathgpt.org
+mathgptpro.com
+mathpapa.com
+mathway.com
+mindgrasp.ai
 numerade.com
 photomath.com
-gauthmath.com
+questionai.com
+quizgecko.com
+revisely.com
+scholarcy.com
+smodin.io
+smodin.me
+solvely.ai
+studdy.ai
+studeo.ai
+studocu.com
+studyfetch.com
+studypool.com
 studyx.ai
+symbolab.com
+thea.study
+thetawise.ai
+transtutors.com
+turbo.ai
+turbolearn.ai
+tutorai.me
+unriddle.ai
+upstudy.ai
+wisdolia.com
+youlearn.ai

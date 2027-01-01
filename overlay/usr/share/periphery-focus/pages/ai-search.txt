@@ -2,3 +2,6 @@
 *://www.google.com/search*udm=50*
 *://www.google.com/ai*
 *://www.bing.com/copilotsearch*
+*://search.brave.com/ask*
+*://www.reddit.com/answers*
+*://kagi.com/assistant*

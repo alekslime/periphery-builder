@@ -1,5 +1,20 @@
-# Periphery Focus — download sources for ready-made local chat models.
+# title: Ready-made local models
+# about: Downloads that run a chatbot on this computer
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
 
-ollama.com
-registry.ollama.ai
+anythingllm.com
+civitai.com
+gpt4all.io
+jan.ai
+koboldai.com
+llamafile.ai
 lmstudio.ai
+localai.io
+msty.ai
+msty.app
+nomic.ai
+ollama.com
+openwebui.com
+registry.ollama.ai

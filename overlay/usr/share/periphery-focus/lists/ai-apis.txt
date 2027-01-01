@@ -1,13 +1,52 @@
-# Periphery Focus — hosted model APIs and their consoles.
-# Without these, a five-line script is a chatbot. ML libraries, datasets
-# and docs (PyPI, PyTorch, Hugging Face) stay reachable: building models
-# is learning, calling someone else's is not.
+# title: Hosted models
+# about: The services programs call to use AI
+#
+# One hostname per line. A name like example.com also covers www.example.com in
+# /etc/hosts, and every subdomain in Firefox and Chromium.
+#
+# Without these, a five-line script is a chatbot. Machine learning libraries,
+# datasets and their documentation stay open: building models is learning.
 
-api.openai.com
-platform.openai.com
+aiplatform.googleapis.com
+api.ai21.com
 api.anthropic.com
-console.anthropic.com
-platform.claude.com
-generativelanguage.googleapis.com
+api.cerebras.ai
+api.cohere.com
+api.deepinfra.com
+api.deepseek.com
+api.fireworks.ai
+api.groq.com
+api.mistral.ai
+api.moonshot.ai
+api.openai.com
+api.perplexity.ai
+api.replicate.com
+api.together.xyz
 api.x.ai
+cerebras.ai
+console.anthropic.com
+console.groq.com
+console.mistral.ai
+console.x.ai
+dashscope.aliyuncs.com
+deepinfra.com
+fal.ai
+fal.run
+fireworks.ai
+generativelanguage.googleapis.com
+groq.com
+nebius.ai
+novita.ai
+open.bigmodel.cn
 openrouter.ai
+platform.claude.com
+platform.deepseek.com
+platform.openai.com
+portkey.ai
+replicate.com
+requesty.ai
+router.huggingface.co
+sambanova.ai
+siliconflow.com
+together.ai
+together.xyz
