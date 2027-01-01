@@ -1,0 +1,27 @@
+/* Periphery colours for GNOME (libadwaita) apps, used in dark style only. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-bg-color: #D6A85D;
+    --accent-fg-color: #14201B;
+    --accent-color: #E0B877;
+    --window-bg-color: #1A2822;
+    --window-fg-color: #EEEADD;
+    --view-bg-color: #14201B;
+    --view-fg-color: #EEEADD;
+    --headerbar-bg-color: #1A2822;
+    --headerbar-fg-color: #EEEADD;
+    --headerbar-backdrop-color: #17231E;
+    --sidebar-bg-color: #17231E;
+    --sidebar-fg-color: #EEEADD;
+    --sidebar-backdrop-color: #15201B;
+    --secondary-sidebar-bg-color: #17231E;
+    --card-bg-color: #24362E;
+    --card-fg-color: #EEEADD;
+    --dialog-bg-color: #1F3028;
+    --dialog-fg-color: #EEEADD;
+    --popover-bg-color: #1F3028;
+    --popover-fg-color: #EEEADD;
+    --overview-bg-color: #17231E;
+    --thumbnail-bg-color: #24362E;
+  }
+}
