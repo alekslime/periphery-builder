@@ -5,7 +5,7 @@ Periphery instead. It can always be opened again from the app grid.
 
 1. **What do you study?** One field or several, out of 17.
 2. **Your tools.** The usual ones are already switched on, the rest are there to add.
-3. **Installing.** One password for everything, with progress for each tool. If
+3. **Installing.** One password for everything, with a ring for the whole and progress for each tool. If
    one fails, the others still install.
 
 ## How it installs

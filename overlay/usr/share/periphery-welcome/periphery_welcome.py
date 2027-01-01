@@ -17,15 +17,20 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "periphery-common"))
+from ring import Ring  # noqa: E402
+
 TOOLS_JSON = Path(__file__).resolve().parent / "tools.json"
 MARKER = Path(GLib.get_user_config_dir()) / "periphery-welcome-shown"
 INSTALLER = "/usr/libexec/periphery-install"
 CSS = """
 .hero { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
 .lead { font-size: 16px; }
-.field { padding: 16px; border-radius: 18px; transition: background-color 200ms ease, box-shadow 200ms ease; }
-.field image { opacity: 0.85; }
-.field:checked { background-color: alpha(var(--accent-bg-color), 0.18); box-shadow: inset 0 0 0 2px var(--accent-bg-color); }
+.ring { color: var(--accent-bg-color); }
+.percent { font-size: 40px; font-weight: 800; font-feature-settings: "tnum"; }
+.field { padding: 16px; border-radius: 14px; transition: background-color 200ms ease, box-shadow 200ms ease; }
+.field image { color: var(--accent-color); }
+.field:checked { background: color-mix(in srgb, var(--accent-bg-color) 12%, var(--card-bg-color)); box-shadow: inset 0 0 0 2px var(--accent-bg-color); }
 .log { padding: 12px; font-size: 12px; }
 """
 
@@ -99,7 +104,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         view = Adw.ToolbarView(content=Gtk.ScrolledWindow(
             child=Adw.Clamp(child=content, maximum_size=width, margin_start=24, margin_end=24, margin_bottom=24),
             hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
-        view.add_top_bar(Adw.HeaderBar(show_title=bool(bottom)))
+        view.add_top_bar(Adw.HeaderBar(show_title=False))
         if bottom:
             box = Gtk.CenterBox(margin_top=12, margin_bottom=16, margin_start=24, margin_end=24)
             box.set_start_widget(bottom[0])
@@ -109,7 +114,10 @@ class WelcomeWindow(Adw.ApplicationWindow):
 
     def _hero(self, title, text, *buttons):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, valign=Gtk.Align.CENTER, vexpand=True)
-        box.append(Gtk.Image(icon_name="periphery-logo", pixel_size=132, margin_bottom=14))
+        ring = Ring(Gtk.Image(icon_name="periphery-logo", pixel_size=96), size=216)
+        ring.set_margin_bottom(14)
+        ring.connect("map", lambda r: r.set(1))      # the circle closes as the page opens
+        box.append(ring)
         box.append(label(title, "hero", justify=Gtk.Justification.CENTER))
         box.append(label(text, "lead", "dim-label", justify=Gtk.Justification.CENTER, max_width_chars=52))
         row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=22)
@@ -124,7 +132,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         return self._page("Welcome", self._hero(
             "Welcome to Periphery",
             "Look around first if you like. Nothing on this computer changes until you install.",
-            pill("Look Around", self.close), pill("Install Periphery", self._open_installer, "suggested-action")))
+            pill("Look around", self.close), pill("Install Periphery", self._open_installer, "suggested-action")))
 
     def _open_installer(self):
         subprocess.Popen(["/usr/bin/periphery-installer"], start_new_session=True)
@@ -135,7 +143,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
             "Welcome to Periphery",
             "This is a place to learn things properly. AI is blocked from the start, so the "
             "answers you find will be your own. First, let's get the tools you need.",
-            pill("Not Now", self.close), pill("Get Started", self._show_fields, "suggested-action")))
+            pill("Not now", self.close), pill("Get started", self._show_fields, "suggested-action")))
 
     # ---------- Fields ----------
 
@@ -159,7 +167,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
             grid.append(child)
         box.append(grid)
         self.field_count = Gtk.Label(css_classes=["dim-label"])
-        self.fields_next = pill("Choose Tools", self._show_tools, "suggested-action")
+        self.fields_next = pill("Choose tools", self._show_tools, "suggested-action")
         self.fields_next.set_sensitive(False)
         self.nav.push(self._page("Your Field", box, (self.field_count, self.fields_next)))
 
@@ -232,13 +240,16 @@ class WelcomeWindow(Adw.ApplicationWindow):
         self._read_next()
 
     def _show_progress(self, packages):
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self.progress_title = label("Installing your tools", "title-1", margin_top=6)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        percent = Gtk.Label(label="0%", css_classes=["percent"])
+        self.ring = Ring(percent, size=190, moved=lambda shown: percent.set_label(f"{round(shown * 100)}%"))
+        self.ring.set_margin_bottom(12)
+        box.append(self.ring)
+        self.progress_title = label("Installing your tools", "title-1", justify=Gtk.Justification.CENTER)
         box.append(self.progress_title)
-        self.progress_text = label("This can take a while. You can keep using the computer.", "dim-label")
+        self.progress_text = label("This can take a while. You can keep using the computer.", "dim-label",
+                                   justify=Gtk.Justification.CENTER, margin_bottom=16)
         box.append(self.progress_text)
-        self.bar = Gtk.ProgressBar(margin_top=8, margin_bottom=8)
-        box.append(self.bar)
         listing = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
         self.rows, self.states = {}, {}
         for i in packages:
@@ -256,7 +267,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
                                 wrap_mode=Gtk.WrapMode.WORD_CHAR)
         box.append(Gtk.Expander(label="Details", child=Gtk.Frame(
             child=Gtk.ScrolledWindow(child=self.log, min_content_height=220), margin_top=8)))
-        self.retry = pill("Try Again", lambda: self._start_install(self.failed))
+        self.retry = pill("Try again", lambda: self._start_install(self.failed))
         self.retry.set_visible(False)
         self.finish = pill("Continue", lambda: self._show_done(self.failed), "suggested-action")
         self.finish.set_sensitive(False)
@@ -294,8 +305,8 @@ class WelcomeWindow(Adw.ApplicationWindow):
             self.rows[tool].set_subtitle(f"{message['percent']}%" if message.get("percent") else "")
         else:
             self.rows[tool].set_subtitle(message.get("why", ""))
-        self.bar.set_fraction(sum(100 if s in ("done", "failed") else p for s, p in self.states.values())
-                              / (100 * len(self.states)))
+        self.ring.set(sum(100 if s in ("done", "failed") else p for s, p in self.states.values())
+                      / (100 * len(self.states)))
 
     def _installer_ended(self, error=None):
         self.running = False
@@ -313,7 +324,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
         else:
             self.progress_title.set_label("Your tools are ready")
             self.progress_text.set_label("Everything was installed.")
-        self.bar.set_visible(bool(started))
+        self.ring.set_visible(started)
         self.retry.set_visible(bool(self.failed))
         self.finish.set_sensitive(True)
 
@@ -336,7 +347,7 @@ class WelcomeWindow(Adw.ApplicationWindow):
             box.append(label("Log out and back in once before using the new hardware and network tools.",
                              "dim-label", justify=Gtk.Justification.CENTER, margin_top=6))
         end = Gtk.Box(halign=Gtk.Align.CENTER, margin_top=14)
-        end.append(pill("Start Learning", self.close, "suggested-action"))
+        end.append(pill("Start learning", self.close, "suggested-action"))
         box.append(end)
         page = self._page("Ready", box, width=560)
         page.set_can_pop(False)
