@@ -24,7 +24,7 @@ button-layout='close,minimize,maximize:'
 titlebar-font='Adwaita Sans Bold 11'
 
 [org.gnome.shell:ubuntu]
-enabled-extensions=['blur-my-shell@aunetx', 'burn-my-windows@schneegans.github.com', 'periphery@periphery-os']
+enabled-extensions=['blur-my-shell@aunetx', 'burn-my-windows@schneegans.github.com', 'periphery@periphery-os', 'periphery-login@periphery-os']
 favorite-apps=['org.gnome.Nautilus.desktop', 'firefox.desktop', 'periphery-library.desktop', 'periphery-stuck.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calendar.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Papers.desktop', 'periphery-focus.desktop', 'org.gnome.Settings.desktop']
 
 [org.gnome.shell.extensions.ding:ubuntu]
@@ -97,18 +97,30 @@ show-support-dialog=false
 last-extension-version=49
 last-prefs-version=49
 
-# --- Login screen ---
+# --- Login and lock screens ---
+[org.gnome.shell:GNOME-Greeter]
+enabled-extensions=['periphery-login@periphery-os']
+
+[org.gnome.desktop.background:GNOME-Greeter]
+picture-uri='file:///usr/share/backgrounds/periphery/desert-day.xml'
+picture-uri-dark='file:///usr/share/backgrounds/periphery/desert-day.xml'
+
+[org.gnome.desktop.interface:GNOME-Greeter]
+accent-color='green'
+font-name='Adwaita Sans 11'
+
+[org.gnome.login-screen]
+logo=''
+
+# Only seen if the ring clock could not start.
 [com.ubuntu.login-screen]
-background-picture-uri='file:///usr/share/backgrounds/periphery/eclipse.jpg'
+background-picture-uri='file:///usr/share/backgrounds/periphery/desert-dusk.jpg'
 background-color='#14201B'
 background-repeat='no-repeat'
 background-size='cover'
 
-[org.gnome.login-screen]
-logo='/usr/share/pixmaps/periphery-login.png'
-
-[org.gnome.desktop.interface:GNOME-Greeter]
-accent-color='green'
+[org.gnome.shell.extensions.blur-my-shell.lockscreen]
+blur=false
 
 # Super+F1 opens the Corner, so GNOME must not take it for its own help.
 [org.gnome.settings-daemon.plugins.media-keys]

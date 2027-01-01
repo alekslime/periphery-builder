@@ -129,6 +129,11 @@ export class TopBar {
     destroy() {
         this._buttons.forEach(button => button.destroy());
         this._moveDate(Main.panel._centerBox, Clutter.ActorAlign.CENTER);
-        this._activities?.container.show();
+        // When the screen locks, GNOME has just hidden these two: leave them hidden.
+        const {left, center} = Main.sessionMode.panel;
+        if (left.includes('activities'))
+            this._activities?.container.show();
+        if (!center.includes('dateMenu'))
+            this._date.container.hide();
     }
 }

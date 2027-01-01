@@ -1,0 +1,8 @@
+{
+    "uuid": "periphery-login@periphery-os",
+    "name": "Periphery login",
+    "description": "The ring clock on the login and lock screens.",
+    "shell-version": ["50"],
+    "session-modes": ["user", "unlock-dialog", "gdm"],
+    "url": "https://github.com/alekslime/Periphery"
+}

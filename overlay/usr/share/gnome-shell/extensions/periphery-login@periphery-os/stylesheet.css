@@ -1,0 +1,22 @@
+.periphery-ring-time { font-family: "Adwaita Sans"; font-weight: 800; color: #FFFFFF; }
+.periphery-ring-date { font-family: "Adwaita Sans"; font-weight: 600; color: #FFFFFF; }
+.periphery-login-shade { background-color: rgba(0, 0, 0, 0.18); }
+.login-dialog, .unlock-dialog { font-family: "Adwaita Sans" !important; background-color: transparent !important; color: #FFFFFF; }
+.unlock-dialog-clock-hint { font-size: 11pt; font-weight: 500; color: rgba(255,255,255,0.85); }
+
+.periphery-avatar { background-gradient-direction: vertical; background-gradient-start: #9DB4C4; background-gradient-end: #5F7688; background-color: #7D95A6 !important; border: none !important; border-radius: 999px; color: #FFFFFF; font-weight: 700; }
+.login-dialog .user-widget-label, .unlock-dialog .user-widget-label { color: #FFFFFF !important; font-weight: 700; }
+
+.login-dialog-prompt-entry { background-color: rgba(255,255,255,0.24) !important; color: #FFFFFF !important; caret-color: #FFFFFF; border: none !important; border-radius: 999px !important; padding: 9px 16px !important; min-width: 220px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22) !important; }
+.login-dialog-prompt-entry:focus { background-color: rgba(255,255,255,0.32) !important; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65) !important; }
+.login-dialog-prompt-entry StLabel.hint-text { color: rgba(255,255,255,0.80) !important; }
+.login-dialog-message, .login-dialog .caps-lock-warning-label, .unlock-dialog .caps-lock-warning-label { color: #FFFFFF !important; }
+
+.login-dialog-button, .login-dialog .login-dialog-button { background-color: rgba(255,255,255,0.20) !important; color: #FFFFFF !important; border: none !important; box-shadow: none !important; }
+.login-dialog-button:hover, .login-dialog-button:focus { background-color: rgba(255,255,255,0.34) !important; }
+
+.login-dialog-user-list-item { background-color: transparent !important; color: #FFFFFF !important; border: none !important; border-radius: 18px !important; box-shadow: none !important; padding: 8px 12px; }
+.login-dialog-user-list-item:hover, .login-dialog-user-list-item:focus, .login-dialog-user-list-item:selected { background-color: rgba(255,255,255,0.22) !important; }
+.login-dialog-not-listed-button, .login-dialog-not-listed-button:hover, .login-dialog-not-listed-button:focus { background-color: transparent !important; box-shadow: none !important; border: none !important; }
+.login-dialog-not-listed-label { color: rgba(255,255,255,0.80) !important; }
+.login-dialog .user-widget.vertical .user-icon, .unlock-dialog .user-widget.vertical .user-icon { icon-size: 88px !important; }

@@ -61,12 +61,6 @@ def main():
             piece = selected.crop((column * 12, row * 12, column * 12 + 12, row * 12 + 12))
             piece.save(GRUB / f"select_{vertical + horizontal or 'c'}.png")
 
-    word, mark = text("Periphery", 26), logo(40)
-    login = Image.new("RGBA", (mark.width + 14 + word.width, 44))
-    login.alpha_composite(mark, (0, 2))
-    login.alpha_composite(word, (mark.width + 14, 9))
-    login.save(OVERLAY / "usr/share/pixmaps/periphery-login.png")
-
 
 if __name__ == "__main__":
     main()
