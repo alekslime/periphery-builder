@@ -1,4 +1,8 @@
-"""Run: QT_QPA_PLATFORM=offscreen python3 tests/test_stuck.py  (needs python3-pyqt5)"""
+"""Run: python3 tests/test_stuck.py
+
+Needs python3-gi and gir1.2-adw-1. The window tests need a display and are
+skipped without one.
+"""
 import json
 import sys
 import tempfile
@@ -9,11 +13,16 @@ APP = Path(__file__).resolve().parent.parent / "overlay/usr/share/periphery-stuc
 sys.path.insert(0, str(APP))
 sys.dont_write_bytecode = True
 
-from PyQt5.QtWidgets import QApplication  # noqa: E402
-from periphery_stuck import StuckWindow  # noqa: E402
+from periphery_stuck import Adw, Gtk, StuckWindow  # noqa: E402
 from stuck_core import Notebook, load_subjects, suggest_topic  # noqa: E402
 
-qt = QApplication([])
+HAS_DISPLAY = Gtk.init_check()
+if HAS_DISPLAY:
+    Adw.init()
+
+
+def count(box):
+    return len(list(box))
 
 
 class Subjects(unittest.TestCase):
@@ -39,6 +48,7 @@ class Subjects(unittest.TestCase):
         self.assertIsNone(suggest_topic(c, "zzz"))
 
 
+@unittest.skipUnless(HAS_DISPLAY, "no display")
 class Window(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -50,58 +60,56 @@ class Window(unittest.TestCase):
 
     def describe(self, happened="Segmentation fault"):
         for key, text in [("goal", "print a list"), ("happened", happened), ("tried", "gdb")]:
-            self.w.fields[key].setPlainText(text)
+            self.w.fields[key].text = text
 
     def test_no_hints_without_a_description(self):
-        self.assertFalse(self.w.hints_btn.isEnabled())
+        self.assertFalse(self.w.hints_btn.get_sensitive())
         self.describe()
-        self.assertTrue(self.w.hints_btn.isEnabled())
-        self.assertEqual(self.w.topic_box.currentData()["id"], "segfault")
+        self.assertTrue(self.w.hints_btn.get_sensitive())
+        self.assertEqual(self.w.topic["id"], "segfault")
 
     def test_manual_topic_is_kept(self):
-        self.w.topic_box.setCurrentIndex(0)
-        self.w.topic_box.activated.emit(0)
+        self.w.topic_row.set_selected(3)
         self.describe()
-        self.assertEqual(self.w.topic_box.currentIndex(), 0)
+        self.assertEqual(self.w.topic_row.get_selected(), 3)
 
     def test_hints_come_one_at_a_time(self):
         self.describe()
-        self.w.hints_btn.click()
-        total = len(self.w.topic_box.currentData()["hints"])
-        self.assertEqual(self.w.hints_layout.count(), 1)
+        self.w.hints_btn.emit("clicked")
+        total = len(self.w.topic["hints"])
+        self.assertEqual(count(self.w.hints_box), 1)
         for _ in range(total - 1):
-            self.w.next_btn.click()
-        self.assertFalse(self.w.next_btn.isEnabled())
+            self.w.next_btn.emit("clicked")
+        self.assertFalse(self.w.next_btn.get_sensitive())
 
     def test_save_reopen_and_solve_keeps_one_entry(self):
         self.describe()
-        self.w.hints_btn.click()
+        self.w.hints_btn.emit("clicked")
         self.w._save_open()
         self.assertFalse(json.loads(self.path.read_text())[0]["solved"])
 
         again = StuckWindow(Notebook(self.path))
         again.show_notebook()
-        again.open_btn.click()
-        self.assertEqual(again.topic_box.currentData()["id"], "segfault")
+        again._load(again.shown[0])
+        self.assertEqual(again.topic["id"], "segfault")
         again.show_solved()
-        self.assertFalse(again.save_btn.isEnabled())
-        again.learned.setPlainText("pointer was never set")
-        again.save_btn.click()
+        self.assertFalse(again.save_btn.get_sensitive())
+        again.learned.text = "pointer was never set"
+        again.save_btn.emit("clicked")
         saved = json.loads(self.path.read_text())
         self.assertEqual(len(saved), 1)
         self.assertTrue(saved[0]["solved"])
-        again.search.setText("never pointer")
-        self.assertEqual(again.entry_list.count(), 1)
-        again.search.setText("nomatch")
-        self.assertEqual(again.entry_list.count(), 0)
-        self.assertFalse(again.open_btn.isEnabled())
+        again.search.set_text("never pointer")
+        self.assertEqual(len(again.shown), 1)
+        again.search.set_text("nomatch")
+        self.assertEqual(len(again.shown), 0)
 
     def test_new_problem_does_not_overwrite_the_last(self):
         self.describe()
         self.w._update_entry()
         self.w._save_open()
         self.w.start_new()
-        self.assertEqual(self.w.fields["goal"].toPlainText(), "")
+        self.assertEqual(self.w.fields["goal"].text, "")
         self.describe("undefined reference to foo")
         self.w._update_entry()
         self.w._save_open()

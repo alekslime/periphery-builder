@@ -30,12 +30,12 @@ pasted in as the fix, it gives away too much.
 ## Tests
 
 ```bash
-QT_QPA_PLATFORM=offscreen python3 tests/test_stuck.py   # needs python3-pyqt5
+python3 tests/test_stuck.py   # needs python3-gi, gir1.2-adw-1 and a display
 ```
 
 ## Boot-test checklist
 
 - [ ] "I'm Stuck" is in the Education menu and opens
-- [ ] A man page button opens Konsole on that page
+- [ ] A man page button opens a terminal on that page
 - [ ] A web link opens in Firefox
 - [ ] A saved entry is still there after a reboot
