@@ -1,11 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Periphery Welcome
-GenericName=Field Tool Installer
-Comment=Install tools for your major or field
+GenericName=Student Tools
+Comment=Pick what you study and install the tools for it
 Exec=/usr/bin/periphery-welcome
 Icon=periphery-welcome
 Terminal=false
 Categories=System;Settings;
-Keywords=welcome;tools;install;setup;periphery;
+Keywords=welcome;tools;install;setup;periphery;field;major;
 StartupNotify=true
+StartupWMClass=org.periphery.Welcome

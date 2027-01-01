@@ -1,421 +1,381 @@
 #!/usr/bin/env python3
 """
-Periphery Welcome — first-boot tool installer.
+Periphery Welcome: the first thing a student sees.
 
-Shows a category/tool tree (SWE, Computer Engineering, Data Science/ML,
-Cybersecurity), lets the person pick what they want, and installs it via
-apt / snap / pip, streaming output live. Data-driven from tools.json so the
-tool list can be edited without touching this file.
+Live USB: try it or install it. Installed: pick what you study, get the
+tools for it. Fields and tools are data, in tools.json. The installing is
+done by /usr/libexec/periphery-install, which asks for the password once.
 """
 import json
-import os
 import subprocess
 import sys
-import webbrowser
+from pathlib import Path
 
-from PyQt5.QtCore import Qt, QProcess
-from PyQt5.QtGui import QPixmap, QIcon, QFont, QColor, QPalette
-from PyQt5.QtWidgets import (
-    QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTreeWidget,
-    QTreeWidgetItem, QPushButton, QProgressBar, QTextEdit, QSplitter,
-    QMessageBox, QSizePolicy,
-)
+import gi
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
-ASSETS = os.path.join(APP_DIR, "assets")
-TOOLS_JSON = os.path.join(APP_DIR, "tools.json")
-MARKER_FILE = os.path.expanduser("~/.config/periphery-welcome-shown")
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-DARK = "#28443A"
-CREAM = "#F1EEE4"
-GOLD = "#D6A85D"
-GOLD_HOVER = "#e0b877"
-
-STYLESHEET = f"""
-QWidget {{
-    background-color: {CREAM};
-    color: {DARK};
-    font-family: "Noto Sans";
-    font-size: 13px;
-}}
-QTreeWidget {{
-    background-color: white;
-    border: 1px solid #d8d3c4;
-    border-radius: 6px;
-    padding: 4px;
-}}
-QTreeWidget::item {{
-    padding: 4px 2px;
-}}
-QTreeWidget::item:hover {{
-    background-color: rgba(214,168,93,0.25);
-}}
-QTreeWidget::item:selected {{
-    background-color: {GOLD};
-    color: #17231F;
-}}
-QTreeWidget::branch:selected {{
-    background-color: {GOLD};
-}}
-QPushButton#installBtn {{
-    background-color: {GOLD};
-    color: {DARK};
-    font-weight: bold;
-    border: none;
-    border-radius: 6px;
-    padding: 10px 22px;
-    font-size: 14px;
-}}
-QPushButton#installBtn:hover {{
-    background-color: {GOLD_HOVER};
-}}
-QPushButton#installBtn:disabled {{
-    background-color: #cfcabb;
-    color: #8a8578;
-}}
-QPushButton#skipBtn {{
-    background-color: transparent;
-    color: {DARK};
-    border: 1px solid {DARK};
-    border-radius: 6px;
-    padding: 10px 18px;
-}}
-QPushButton#skipBtn:hover {{
-    background-color: rgba(40,68,58,0.08);
-}}
-QProgressBar {{
-    border: 1px solid #d8d3c4;
-    border-radius: 5px;
-    background-color: white;
-    text-align: center;
-    height: 18px;
-}}
-QProgressBar::chunk {{
-    background-color: {GOLD};
-    border-radius: 4px;
-}}
-QTextEdit#log {{
-    background-color: {DARK};
-    color: {CREAM};
-    font-family: monospace;
-    font-size: 11px;
-    border-radius: 6px;
-}}
-QLabel#sectionTitle {{
-    font-size: 15px;
-    font-weight: bold;
-    color: {DARK};
-}}
-QLabel#desc {{
-    color: #55594f;
-}}
+TOOLS_JSON = Path(__file__).resolve().parent / "tools.json"
+MARKER = Path(GLib.get_user_config_dir()) / "periphery-welcome-shown"
+INSTALLER = "/usr/libexec/periphery-install"
+CSS = """
+.hero { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+.lead { font-size: 16px; }
+.field { padding: 16px; border-radius: 18px; transition: background-color 200ms ease, box-shadow 200ms ease; }
+.field image { opacity: 0.85; }
+.field:checked { background-color: alpha(var(--accent-bg-color), 0.18); box-shadow: inset 0 0 0 2px var(--accent-bg-color); }
+.log { padding: 12px; font-size: 12px; }
 """
 
 
-class InstallStep:
-    """One shell command to run, with a human label for the log."""
-    def __init__(self, label, program, args):
-        self.label = label
-        self.program = program
-        self.args = args
+def is_live():
+    """True on the live USB, where casper boots from a read-only image."""
+    return Path("/run/casper").exists() or Path("/cdrom/casper").exists()
 
 
-class WelcomeWindow(QWidget):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("Welcome to Periphery OS")
-        self.setMinimumSize(820, 620)
-        icon_path = os.path.join(ASSETS, "app-icon.png")
-        if os.path.exists(icon_path):
-            self.setWindowIcon(QIcon(icon_path))
-        self.setStyleSheet(STYLESHEET)
+def load(path=TOOLS_JSON):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
-        self.data = self._load_tools()
-        self.queue = []
-        self.current_step_index = 0
-        self.total_steps = 0
-        self.process = None
 
-        self._build_ui()
+def sections(data, chosen):
+    """[(title, [(tool id, selected at first)])] for the chosen fields, each tool once."""
+    seen, result = set(), []
+    fields = [f for f in data["fields"] if f["id"] in chosen]
+    starters = {t for f in fields for t in f["tools"]} | set(data["everyone"])
+    groups = [(f["name"], f["tools"] + f["extra"]) for f in fields]
+    groups.append(("For every student", data["everyone"]))
+    for title, ids in groups:
+        fresh = [t for t in ids if t not in seen]
+        seen.update(fresh)
+        # Links open a website, so they are never on by default.
+        if fresh:
+            result.append((title, [(t, t in starters and "url" not in data["tools"][t]) for t in fresh]))
+    return result
 
-    def _load_tools(self):
-        with open(TOOLS_JSON, "r") as f:
-            return json.load(f)
 
-    # ---------- UI ----------
+def installed_packages():
+    try:
+        out = subprocess.run(["dpkg-query", "-W", "-f", "${db:Status-Status} ${Package}\n"],
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    return {line.split()[1] for line in out.splitlines() if line.startswith("installed ")}
 
-    def _build_ui(self):
-        root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
 
-        root.addWidget(self._build_banner())
+def is_installed(tool, packages):
+    if "url" in tool:
+        return False
+    return (all(p in packages for p in tool.get("apt", []))
+            and ("snap" not in tool or Path("/snap", tool["snap"]).exists()))
 
-        body = QVBoxLayout()
-        body.setContentsMargins(24, 20, 24, 20)
-        body.setSpacing(14)
 
-        intro = QLabel(
-            "Pick the tools for your field. You can check a whole category, "
-            "or fine-tune individual tools below it. Nothing installs until "
-            "you click Install."
-        )
-        intro.setWordWrap(True)
-        body.addWidget(intro)
+def label(text, *css, **props):
+    return Gtk.Label(label=text, wrap=True, css_classes=list(css), **props)
 
-        self.tree = QTreeWidget()
-        self.tree.setHeaderHidden(True)
-        self.tree.itemChanged.connect(self._on_item_changed)
-        self.tree.currentItemChanged.connect(self._on_selection_changed)
-        self._populate_tree()
-        body.addWidget(self.tree, stretch=1)
 
-        self.desc_label = QLabel(" ")
-        self.desc_label.setObjectName("desc")
-        self.desc_label.setWordWrap(True)
-        body.addWidget(self.desc_label)
+def pill(text, slot, *css):
+    b = Gtk.Button(label=text, css_classes=["pill", *css])
+    b.connect("clicked", lambda _b: slot())
+    return b
 
-        self.log = QTextEdit()
-        self.log.setObjectName("log")
-        self.log.setReadOnly(True)
-        self.log.setMaximumHeight(150)
-        self.log.hide()
-        body.addWidget(self.log)
 
-        self.progress = QProgressBar()
-        self.progress.setRange(0, 100)
-        self.progress.hide()
-        body.addWidget(self.progress)
+class WelcomeWindow(Adw.ApplicationWindow):
+    def __init__(self, live=False, **kwargs):
+        super().__init__(title="Welcome to Periphery", default_width=860, default_height=720, **kwargs)
+        self.data = load()
+        self.chosen = []
+        self.switches = {}
+        self.running = False
+        self.failed = []
+        self.nav = Adw.NavigationView()
+        self.toasts = Adw.ToastOverlay(child=self.nav)
+        self.set_content(self.toasts)
+        self.nav.add(self._live_page() if live else self._hello_page())
+        self.connect("close-request", self._closing)
 
-        button_row = QHBoxLayout()
-        self.status_label = QLabel("")
-        button_row.addWidget(self.status_label)
-        button_row.addStretch(1)
+    def _page(self, title, content, bottom=None, width=760):
+        view = Adw.ToolbarView(content=Gtk.ScrolledWindow(
+            child=Adw.Clamp(child=content, maximum_size=width, margin_start=24, margin_end=24, margin_bottom=24),
+            hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+        view.add_top_bar(Adw.HeaderBar(show_title=bool(bottom)))
+        if bottom:
+            box = Gtk.CenterBox(margin_top=12, margin_bottom=16, margin_start=24, margin_end=24)
+            box.set_start_widget(bottom[0])
+            box.set_end_widget(bottom[1])
+            view.add_bottom_bar(box)
+        return Adw.NavigationPage(title=title, child=view)
 
-        self.skip_btn = QPushButton("Skip for now")
-        self.skip_btn.setObjectName("skipBtn")
-        self.skip_btn.clicked.connect(self._on_skip)
-        button_row.addWidget(self.skip_btn)
+    def _hero(self, title, text, *buttons):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, valign=Gtk.Align.CENTER, vexpand=True)
+        box.append(Gtk.Image(icon_name="periphery-logo", pixel_size=132, margin_bottom=14))
+        box.append(label(title, "hero", justify=Gtk.Justification.CENTER))
+        box.append(label(text, "lead", "dim-label", justify=Gtk.Justification.CENTER, max_width_chars=52))
+        row = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=22)
+        for b in buttons:
+            row.append(b)
+        box.append(row)
+        return box
 
-        self.install_btn = QPushButton("Install Selected")
-        self.install_btn.setObjectName("installBtn")
-        self.install_btn.clicked.connect(self._on_install_clicked)
-        button_row.addWidget(self.install_btn)
+    # ---------- First page ----------
 
-        body.addLayout(button_row)
-        root.addLayout(body)
+    def _live_page(self):
+        return self._page("Welcome", self._hero(
+            "Welcome to Periphery",
+            "Look around first if you like. Nothing on this computer changes until you install.",
+            pill("Look Around", self.close), pill("Install Periphery", self._open_installer, "suggested-action")))
 
-    def _build_banner(self):
-        banner = QLabel()
-        banner_path = os.path.join(ASSETS, "banner.png")
-        if os.path.exists(banner_path):
-            pixmap = QPixmap(banner_path)
-            banner.setPixmap(pixmap)
-            banner.setScaledContents(True)
-        banner.setFixedHeight(140)
-        banner.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        return banner
-
-    def _populate_tree(self):
-        self.tree.blockSignals(True)
-        self.item_meta = {}  # id(QTreeWidgetItem) -> tool dict (leaves only)
-
-        for cat in self.data["categories"]:
-            cat_item = QTreeWidgetItem(self.tree, [cat["name"]])
-            cat_item.setFlags(cat_item.flags() | Qt.ItemIsUserCheckable | Qt.ItemIsAutoTristate)
-            cat_item.setCheckState(0, Qt.Unchecked)
-            font = cat_item.font(0)
-            font.setBold(True)
-            cat_item.setFont(0, font)
-            cat_item.setData(0, Qt.UserRole, {"type": "category", "desc": cat["description"]})
-
-            for tool in cat["tools"]:
-                label = tool["name"]
-                if tool.get("advanced"):
-                    label += "  (advanced)"
-                tool_item = QTreeWidgetItem(cat_item, [label])
-                tool_item.setFlags(tool_item.flags() | Qt.ItemIsUserCheckable)
-                tool_item.setCheckState(0, Qt.Unchecked)
-                tool_item.setData(0, Qt.UserRole, {"type": "tool", **tool})
-
-            cat_item.setExpanded(True)
-
-        self.tree.blockSignals(False)
-
-    def _on_item_changed(self, item, column):
-        # QTreeWidget with ItemIsAutoTristate handles parent/child propagation
-        # automatically; nothing extra needed here, but kept as a hook in case
-        # we want live-update the install button label with a count later.
-        pass
-
-    def _on_selection_changed(self, current, previous):
-        if current is None:
-            self.desc_label.setText(" ")
-            return
-        meta = current.data(0, Qt.UserRole) or {}
-        desc = meta.get("desc", "")
-        self.desc_label.setText(desc)
-
-    # ---------- Install flow ----------
-
-    def _collect_selected_tools(self):
-        selected = []
-        root = self.tree.invisibleRootItem()
-        for i in range(root.childCount()):
-            cat_item = root.child(i)
-            for j in range(cat_item.childCount()):
-                tool_item = cat_item.child(j)
-                if tool_item.checkState(0) == Qt.Checked:
-                    selected.append(tool_item.data(0, Qt.UserRole))
-        return selected
-
-    def _on_skip(self):
-        self._mark_shown()
+    def _open_installer(self):
+        subprocess.Popen(["/usr/bin/calamares-launch-normal"], start_new_session=True)
         self.close()
 
-    def _on_install_clicked(self):
-        tools = self._collect_selected_tools()
-        if not tools:
-            QMessageBox.information(self, "Nothing selected",
-                                     "Check at least one tool, or click Skip for now.")
-            return
+    def _hello_page(self):
+        return self._page("Welcome", self._hero(
+            "Welcome to Periphery",
+            "This is a place to learn things properly. AI is blocked from the start, so the "
+            "answers you find will be your own. First, let's get the tools you need.",
+            pill("Not Now", self.close), pill("Get Started", self._show_fields, "suggested-action")))
 
-        apt_pkgs = []
-        pip_pkgs = []
-        snap_pkgs = []
-        snap_classic_pkgs = []
-        manual_tools = []
+    # ---------- Fields ----------
 
-        for t in tools:
-            method = t.get("method")
-            if method == "apt":
-                apt_pkgs.extend(t["package"].split())
-            elif method == "pip":
-                pip_pkgs.append(t["package"])
-            elif method == "snap":
-                if t.get("classic"):
-                    snap_classic_pkgs.append(t["package"])
+    def _show_fields(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.append(label("What do you study?", "title-1", margin_top=6))
+        box.append(label("Pick one or more. You can come back and change this later.", "dim-label", margin_bottom=14))
+        grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=2,
+                           max_children_per_line=3, row_spacing=12, column_spacing=12)
+        self.field_buttons = {}
+        for field in self.data["fields"]:
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            card.append(Gtk.Image(icon_name=field["icon"], pixel_size=26, halign=Gtk.Align.START, margin_bottom=6))
+            card.append(label(field["name"], "heading", xalign=0, max_width_chars=18))
+            card.append(label(field["desc"], "dim-label", "caption", xalign=0, max_width_chars=20))
+            button = Gtk.ToggleButton(child=card, css_classes=["card", "field"])
+            button.update_property([Gtk.AccessibleProperty.LABEL], [f"{field['name']}: {field['desc']}"])
+            button.connect("toggled", self._field_toggled)
+            self.field_buttons[field["id"]] = button
+            child = Gtk.FlowBoxChild(child=button, focusable=False)
+            grid.append(child)
+        box.append(grid)
+        self.field_count = Gtk.Label(css_classes=["dim-label"])
+        self.fields_next = pill("Choose Tools", self._show_tools, "suggested-action")
+        self.fields_next.set_sensitive(False)
+        self.nav.push(self._page("Your Field", box, (self.field_count, self.fields_next)))
+
+    def _field_toggled(self, _button):
+        self.chosen = [i for i, b in self.field_buttons.items() if b.get_active()]
+        self.fields_next.set_sensitive(bool(self.chosen))
+        n = len(self.chosen)
+        self.field_count.set_label("" if not n else "1 field" if n == 1 else f"{n} fields")
+
+    # ---------- Tools ----------
+
+    def _show_tools(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        head.append(label("Your tools", "title-1", margin_top=6))
+        head.append(label("The usual ones are already switched on.", "dim-label"))
+        box.append(head)
+        packages = installed_packages()
+        self.switches = {}
+        for title, tools in sections(self.data, self.chosen):
+            group = Adw.PreferencesGroup(title=title)
+            for tool_id, on in tools:
+                tool = self.data["tools"][tool_id]
+                row = Adw.SwitchRow(title=tool["name"], subtitle=tool["desc"], use_markup=False)
+                if is_installed(tool, packages):
+                    row.set_active(True)
+                    row.set_sensitive(False)
+                    row.set_subtitle("Already installed")
                 else:
-                    snap_pkgs.append(t["package"])
-            elif method == "manual":
-                manual_tools.append(t)
+                    row.set_active(on)
+                    row.connect("notify::active", lambda *_: self._count_tools())
+                    self.switches[tool_id] = row
+                group.add(row)
+            box.append(group)
+        self.tool_count = Gtk.Label(css_classes=["dim-label"])
+        self.tools_next = pill("Install", self._start_install, "suggested-action")
+        self._count_tools()
+        self.nav.push(self._page("Your Tools", box, (self.tool_count, self.tools_next), width=640))
 
-        self.queue = []
-        if apt_pkgs:
-            self.queue.append(InstallStep(
-                f"Installing via apt: {' '.join(apt_pkgs)}",
-                "pkexec", ["apt-get", "install", "-y"] + apt_pkgs
-            ))
-        if snap_pkgs:
-            self.queue.append(InstallStep(
-                f"Installing via snap: {' '.join(snap_pkgs)}",
-                "pkexec", ["snap", "install"] + snap_pkgs
-            ))
-        if snap_classic_pkgs:
-            self.queue.append(InstallStep(
-                f"Installing via snap (classic): {' '.join(snap_classic_pkgs)}",
-                "pkexec", ["snap", "install", "--classic"] + snap_classic_pkgs
-            ))
-        for pkg in pip_pkgs:
-            self.queue.append(InstallStep(
-                f"Installing via pip: {pkg}",
-                "pkexec", ["pip3", "install", "--break-system-packages"] + pkg.split()
-            ))
+    def _wanted(self):
+        return [i for i, row in self.switches.items() if row.get_active()]
 
-        for t in manual_tools:
-            webbrowser.open(t["url"])
-        if manual_tools:
-            names = ", ".join(t["name"] for t in manual_tools)
-            self._append_log(f"Opened browser for manual install: {names}\n")
+    def _count_tools(self):
+        n = len(self._wanted())
+        self.tools_next.set_sensitive(n > 0)
+        self.tool_count.set_label("Nothing selected" if not n else "1 tool" if n == 1 else f"{n} tools")
 
-        if not self.queue:
-            self._mark_shown()
-            QMessageBox.information(self, "Done", "Manual downloads opened in your browser.")
+    # ---------- Installing ----------
+
+    def _start_install(self, wanted=None):
+        wanted = wanted or self._wanted()
+        links = [i for i in wanted if "url" in self.data["tools"][i]]
+        packages = [i for i in wanted if i not in links]
+        if packages and not Gio.NetworkMonitor.get_default().get_network_available():
+            self.toasts.add_toast(Adw.Toast(title="You're offline. Connect to the internet to install tools."))
             return
-
-        self.total_steps = len(self.queue)
-        self.current_step_index = 0
-        self.log.show()
-        self.progress.show()
-        self.progress.setValue(0)
-        self.install_btn.setEnabled(False)
-        self.skip_btn.setEnabled(False)
-        self._run_next_step()
-
-    def _run_next_step(self):
-        if self.current_step_index >= len(self.queue):
-            self._append_log("\nAll done.\n")
-            self.status_label.setText("Installation complete.")
-            self.progress.setValue(100)
-            self.install_btn.setEnabled(True)
-            self.skip_btn.setText("Close")
-            self.skip_btn.setEnabled(True)
-            self._mark_shown()
+        for i in links:
+            Gtk.UriLauncher(uri=self.data["tools"][i]["url"]).launch(self, None, None)
+        if not packages:
+            self._show_done([])
             return
+        self._show_progress(packages)
+        try:
+            self.process = Gio.Subprocess.new(["pkexec", INSTALLER, *packages], Gio.SubprocessFlags.STDOUT_PIPE)
+        except GLib.Error as e:
+            self._installer_ended(e.message)
+            return
+        self.running = True
+        self.output = Gio.DataInputStream.new(self.process.get_stdout_pipe())
+        self._read_next()
 
-        step = self.queue[self.current_step_index]
-        self.status_label.setText(step.label)
-        self._append_log(f"\n$ {step.program} {' '.join(step.args)}\n")
+    def _show_progress(self, packages):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.progress_title = label("Installing your tools", "title-1", margin_top=6)
+        box.append(self.progress_title)
+        self.progress_text = label("This can take a while. You can keep using the computer.", "dim-label")
+        box.append(self.progress_text)
+        self.bar = Gtk.ProgressBar(margin_top=8, margin_bottom=8)
+        box.append(self.bar)
+        listing = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+        self.rows, self.states = {}, {}
+        for i in packages:
+            row = Adw.ActionRow(title=self.data["tools"][i]["name"], use_markup=False)
+            row.state = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, valign=Gtk.Align.CENTER)
+            row.state.add_named(Gtk.Label(label="Waiting", css_classes=["dim-label"]), "waiting")
+            row.state.add_named(Adw.Spinner(), "installing")
+            row.state.add_named(Gtk.Image(icon_name="object-select-symbolic", css_classes=["success"]), "done")
+            row.state.add_named(Gtk.Image(icon_name="dialog-warning-symbolic", css_classes=["warning"]), "failed")
+            row.add_suffix(row.state)
+            listing.append(row)
+            self.rows[i], self.states[i] = row, ("waiting", 0)
+        box.append(listing)
+        self.log = Gtk.TextView(editable=False, monospace=True, cursor_visible=False, css_classes=["log"],
+                                wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        box.append(Gtk.Expander(label="Details", child=Gtk.Frame(
+            child=Gtk.ScrolledWindow(child=self.log, min_content_height=220), margin_top=8)))
+        self.retry = pill("Try Again", lambda: self._start_install(self.failed))
+        self.retry.set_visible(False)
+        self.finish = pill("Continue", lambda: self._show_done(self.failed), "suggested-action")
+        self.finish.set_sensitive(False)
+        page = self._page("Installing", box, (self.retry, self.finish), width=640)
+        page.set_can_pop(False)
+        self.nav.push(page)
 
-        self.process = QProcess(self)
-        self.process.setProcessChannelMode(QProcess.MergedChannels)
-        self.process.readyReadStandardOutput.connect(self._on_process_output)
-        self.process.finished.connect(self._on_process_finished)
-        self.process.start(step.program, step.args)
+    def _read_next(self):
+        self.output.read_line_async(GLib.PRIORITY_DEFAULT, None, self._got_line)
 
-    def _on_process_output(self):
-        data = bytes(self.process.readAllStandardOutput()).decode(errors="replace")
-        self._append_log(data)
+    def _got_line(self, stream, result):
+        line, _length = stream.read_line_finish_utf8(result)
+        if line is None:
+            self.process.wait_async(None, lambda p, r: (p.wait_finish(r), self._installer_ended()))
+            return
+        try:
+            message = json.loads(line)
+        except ValueError:
+            message = {"log": line}
+        self._handle(message)
+        self._read_next()
 
-    def _on_process_finished(self, exit_code, exit_status):
-        if exit_code != 0:
-            self._append_log(f"\n[step exited with code {exit_code}]\n")
-        self.current_step_index += 1
-        pct = int((self.current_step_index / self.total_steps) * 100)
-        self.progress.setValue(pct)
-        self._run_next_step()
+    def _handle(self, message):
+        if "log" in message:
+            buffer = self.log.get_buffer()
+            buffer.insert(buffer.get_end_iter(), message["log"] + "\n")
+            self.log.scroll_to_mark(buffer.create_mark(None, buffer.get_end_iter(), False), 0, False, 0, 0)
+            return
+        tool, state = message["tool"], message["state"]
+        if tool not in self.rows:
+            return
+        self.states[tool] = (state, message.get("percent", 100))
+        self.rows[tool].state.set_visible_child_name(state)
+        if state == "installing":
+            self.rows[tool].set_subtitle(f"{message['percent']}%" if message.get("percent") else "")
+        else:
+            self.rows[tool].set_subtitle(message.get("why", ""))
+        self.bar.set_fraction(sum(100 if s in ("done", "failed") else p for s, p in self.states.values())
+                              / (100 * len(self.states)))
 
-    def _append_log(self, text):
-        self.log.moveCursor(self.log.textCursor().End)
-        self.log.insertPlainText(text)
-        self.log.moveCursor(self.log.textCursor().End)
+    def _installer_ended(self, error=None):
+        self.running = False
+        self.failed = [i for i, (state, _p) in self.states.items() if state != "done"]
+        code = None if error else self.process.get_exit_status()
+        started = any(state != "waiting" for state, _p in self.states.values())
+        if not started:
+            # pkexec: 126 is a closed password window, 127 is a wrong password.
+            self.progress_title.set_label("Nothing was installed")
+            self.progress_text.set_label(error or ("The password wasn't accepted." if code in (126, 127)
+                                                   else "The installer could not start. See Details."))
+        elif self.failed:
+            self.progress_title.set_label("Almost everything is ready")
+            self.progress_text.set_label("Some tools could not be installed. Trying again often helps.")
+        else:
+            self.progress_title.set_label("Your tools are ready")
+            self.progress_text.set_label("Everything was installed.")
+        self.bar.set_visible(bool(started))
+        self.retry.set_visible(bool(self.failed))
+        self.finish.set_sensitive(True)
 
-    def _mark_shown(self):
-        os.makedirs(os.path.dirname(MARKER_FILE), exist_ok=True)
-        with open(MARKER_FILE, "w") as f:
-            f.write("shown\n")
+    # ---------- Done ----------
 
+    def _show_done(self, failed):
+        box = self._hero("You're ready", "Three things that will help when it gets hard. And it will.")
+        listing = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE, margin_top=10)
+        for icon, title, text, app in (
+                ("periphery-stuck", "I'm Stuck", "Hints, one at a time. Never the answer.", "periphery-stuck"),
+                ("periphery-library", "Library", "Good books, courses and practice, all free.", "periphery-library"),
+                ("periphery-focus", "Focus", "What keeps AI out. You decide, but not on impulse.", "periphery-focus")):
+            row = Adw.ActionRow(title=title, subtitle=text, activatable=True, use_markup=False)
+            row.add_prefix(Gtk.Image(icon_name=icon, pixel_size=44, margin_top=8, margin_bottom=8))
+            row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+            row.connect("activated", lambda _r, a=app: subprocess.Popen([a], start_new_session=True))
+            listing.append(row)
+        box.append(listing)
+        if any("groups" in self.data["tools"][i] for i in self.states_done()):
+            box.append(label("Log out and back in once before using the new hardware and network tools.",
+                             "dim-label", justify=Gtk.Justification.CENTER, margin_top=6))
+        end = Gtk.Box(halign=Gtk.Align.CENTER, margin_top=14)
+        end.append(pill("Start Learning", self.close, "suggested-action"))
+        box.append(end)
+        page = self._page("Ready", box, width=560)
+        page.set_can_pop(False)
+        self.nav.push(page)
 
-def _is_live_session():
-    """
-    True if we're running from the live ISO (root filesystem is an overlay
-    on the squashfs), False if this is a real install (root is a normal
-    filesystem on disk, e.g. ext4). Fails open (returns False) if the check
-    itself can't run, so an installed system is never accidentally silenced.
-    """
-    try:
-        result = subprocess.run(
-            ["findmnt", "-no", "FSTYPE", "/"],
-            capture_output=True, text=True, timeout=5
-        )
-        return result.stdout.strip() == "overlay"
-    except Exception:
+    def states_done(self):
+        return [i for i, (state, _p) in getattr(self, "states", {}).items() if state == "done"]
+
+    def _closing(self, _window):
+        if self.running:
+            dialog = Adw.AlertDialog(heading="Still installing",
+                                     body="Your tools aren't ready yet. You can minimise this window and carry on.")
+            dialog.add_response("ok", "OK")
+            dialog.present(self)
+            return True
+        MARKER.parent.mkdir(parents=True, exist_ok=True)
+        MARKER.write_text("shown\n")
         return False
+
+
+def activate(app):
+    if window := app.get_active_window():
+        window.present()
+        return
+    css = Gtk.CssProvider()
+    css.load_from_string(CSS)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    WelcomeWindow(live=is_live(), application=app).present()
 
 
 def main():
     if "--autostart-check" in sys.argv:
-        if _is_live_session():
-            sys.exit(0)  # never auto-pop on the live ISO, only on a real install
-        if os.path.exists(MARKER_FILE):
-            sys.exit(0)  # already shown once on this installed system
-
-    app = QApplication(sys.argv)
-    app.setApplicationName("Periphery Welcome")
-    win = WelcomeWindow()
-    win.show()
-    sys.exit(app.exec_())
+        if MARKER.exists() and not is_live():
+            return 0
+        sys.argv.remove("--autostart-check")
+    app = Adw.Application(application_id="org.periphery.Welcome", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+    app.connect("activate", activate)
+    return app.run(sys.argv)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

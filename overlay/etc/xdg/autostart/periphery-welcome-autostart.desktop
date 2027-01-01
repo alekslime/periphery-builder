@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Periphery Welcome (autostart check)
+Name=Periphery Welcome
 Exec=/usr/bin/periphery-welcome --autostart-check
 Terminal=false
 NoDisplay=true
-X-KDE-autostart-phase=1
+X-GNOME-Autostart-Delay=2
