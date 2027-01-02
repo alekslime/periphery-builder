@@ -236,7 +236,18 @@ fun show_normal() {
 Plymouth.SetDisplayNormalFunction(show_normal);
 
 // ---- Messages, such as a disk check ----
+fun contains(text, part, length) {
+  for (local.i = 0; i < 100; i++)
+    if (text.SubString(i, i + length) == part) return 1;
+  return 0;
+}
 fun show_message(text) {
+  // The disk unlocker writes for its log, so say it in plain words or not at all.
+  if (text.SubString(0, 11) == "cryptsetup:") {
+    global.message = NULL;
+    if (!contains(text, "bad password", 12)) return;
+    text = "Wrong password. Try again.";
+  }
   local.image = Image.Text(text, 0.65, 0.65, 0.67, 1, "Sans 11");
   global.message = Sprite(image);
   message.SetPosition(cx - image.GetWidth() / 2, Window.GetY() + Window.GetHeight() * 0.9, 40);
