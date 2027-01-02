@@ -104,6 +104,7 @@ enabled-extensions=['periphery-login@periphery-os']
 [org.gnome.desktop.background:GNOME-Greeter]
 picture-uri='file:///usr/share/backgrounds/periphery/desert-day.xml'
 picture-uri-dark='file:///usr/share/backgrounds/periphery/desert-day.xml'
+primary-color='#14201B'
 
 [org.gnome.desktop.interface:GNOME-Greeter]
 accent-color='green'
